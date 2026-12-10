@@ -1,10 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #define ARCHIVO "cargos.txt"
-
-char *rutaArchivo = ARCHIVO;
 
 typedef struct Cargos {
     int codigo;
@@ -12,35 +9,13 @@ typedef struct Cargos {
     float sueldoBase;
 } Cargos;
 
-
-
-
 void titulo(char *nombre);
-
-
-
 void leer(Cargos *);
-
-
-
-
 int guardar(Cargos);
-
-
-
-
 void lista();
 
-
-void ubicarArchivo(char *);
-
-
-
-int main(int argc, char *argv[]) {
-    Cargos c = {0, "sin registro", 0.0};
-
-    if (argc > 0 && argv[0] != NULL)
-        ubicarArchivo(argv[0]);
+int main() {
+    Cargos c = {0, "", 0.0};
 
     leer(&c);
 
@@ -58,7 +33,7 @@ int main(int argc, char *argv[]) {
 
 void titulo(char *nombre) {
     printf("+++=======*****=======+++\n");
-    printf("%s", nombre);
+    printf("\t%s", nombre);
     printf(" PRODUCTO\n");
     printf("+++=======*****=======+++\n");
 }
@@ -77,22 +52,9 @@ void leer(Cargos *c) {
     scanf("%f", &c->sueldoBase);
 }
 
-void ubicarArchivo(char *programa) {
-    int i, ultima = -1;
-
-    for (i = 0; programa[i] != '\0'; i++)
-        if (programa[i] == '\\')
-            ultima = i;
-    if (ultima != -1) {
-        programa[ultima + 1] = '\0';
-        strcat(programa, ARCHIVO);
-        rutaArchivo = programa;
-    }
-}
-
 int guardar(Cargos c) {
     int guardado = 0;
-    FILE *f = fopen(rutaArchivo, "a+b");
+    FILE *f = fopen(ARCHIVO, "a+b");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
@@ -108,7 +70,7 @@ int guardar(Cargos c) {
 
 void lista () {
     Cargos c;
-    FILE *f = fopen(rutaArchivo, "r+b");
+    FILE *f = fopen(ARCHIVO, "r+b");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
