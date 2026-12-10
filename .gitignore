@@ -1,68 +1,36 @@
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
+# --- Archivos compilados ---
 *.o
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
 *.exe
 *.out
-*.app
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.d
 
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
+# --- Depuración / símbolos ---
+*.pdb
+*.ilk
+*.exp
+*.dSYM/
+*.stackdump
+
+# --- CLion / CMake ---
 cmake-build-*/
-
-# CMake generated files
-CMakeFiles/
+.idea/
+build/
+out/
 CMakeCache.txt
+CMakeFiles/
 cmake_install.cmake
-Makefile
-install_manifest.txt
 compile_commands.json
 
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
+# --- Otros editores ---
+.vscode/
 
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/
+# --- Sistema operativo ---
+.DS_Store
+Thumbs.db
+desktop.ini
