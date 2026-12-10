@@ -3,6 +3,7 @@
 
 int menu();
 void empleados();
+void nominas();
 
 int main() {
     int opcion;
@@ -14,9 +15,7 @@ int main() {
                 empleados();
                 break;
             case 2:
-                system("cls");
-                printf("Nominas\n");
-                system("pause");
+                nominas();
                 break;
             case 3:
                 system("cls");
@@ -57,6 +56,43 @@ void empleados() {
     system("cls");
     int opcion;
     printf("\tEMPLEADOS\n\n");
+    printf("1. Agregar\n");
+    printf("2. Consultar\n");
+    printf("3. Modificar\n");
+    printf("4. Eliminar\n");
+    printf("5. Salir\n");
+    scanf("%d", &opcion);
+
+    switch (opcion) {
+        case 1:
+            system("cls");
+            printf("Agregar\n");
+            system("pause");
+            break;
+        case 2:
+            system("cls");
+            printf("Consultar\n");
+            system("pause");
+            break;
+        case 3:
+            system("cls");
+            printf("Modificar\n");
+            system("pause");
+            break;
+        case 4:
+            system("cls");
+            printf("Eliminar\n");
+            system("pause");
+            break;
+        case 5:
+            break;
+    }
+}
+
+void nominas() {
+    system("cls");
+    int opcion;
+    printf("\tNOMINAS\n\n");
     printf("1. Agregar\n");
     printf("2. Consultar\n");
     printf("3. Modificar\n");
