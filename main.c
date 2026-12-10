@@ -196,9 +196,9 @@ void cargos() {
         case 5:
             break;
     }
- void agregarCargos() {
-        system("cls");
 
-    }
+}
+void agregarCargos() {
+    system("cls");
 
 }
