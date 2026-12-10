@@ -1,19 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct cargos {
+typedef struct Cargos {
     int codigo;
     char nombre[50];
-    float sueldobase;
-}cargos;
-
+    float sueldoBase;
+}Cargos;
 
 int menu();
 void empleados();
 void nominas();
 void estaciones();
 void cargos();
-
+void agregarCargos(Cargos *);
 
 int main() {
     int opcion;
@@ -182,9 +181,8 @@ void cargos() {
 
     switch (opcion) {
         case 1:
-            system("cls");
-            printf("Agregar\n");
-            system("pause");
+            Cargos c;
+            agregarCargos(&c);
             break;
         case 2:
             system("cls");
@@ -206,21 +204,18 @@ void cargos() {
     }
 
 }
-void agregarCargos() {
-    float sueldoBase;
-    int codigo;
-    char nombre[50];
+void agregarCargos(Cargos *c) {
     system("cls");
 
-    printf("Codigo\n");
-    scanf("%d", &codigo);
+    printf("Codigo: \n");
+    scanf("%d", &c->codigo);
 
     printf("Nombre del cargo\n");
     fflush(stdin);
-    gets(nombre);
+    gets(c->nombre);
 
     printf("Sueldo base\n");
-    scanf("%f", &sueldoBase);
+    scanf("%f", &c->sueldoBase);
 
     system("pause");
 }
