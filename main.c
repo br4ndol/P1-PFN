@@ -5,6 +5,7 @@ int menu();
 void empleados();
 void nominas();
 void estaciones();
+void cargos();
 
 int main() {
     int opcion;
@@ -22,9 +23,7 @@ int main() {
                 estaciones();
                 break;
             case 4:
-                system("cls");
-                printf("Cargos\n");
-                system("pause");
+                cargos();
                 break;
             case 5:
                 break;
@@ -129,6 +128,43 @@ void estaciones() {
     system("cls");
     int opcion;
     printf("\tESTACIONES\n\n");
+    printf("1. Agregar\n");
+    printf("2. Consultar\n");
+    printf("3. Modificar\n");
+    printf("4. Eliminar\n");
+    printf("5. Salir\n");
+    scanf("%d", &opcion);
+
+    switch (opcion) {
+        case 1:
+            system("cls");
+            printf("Agregar\n");
+            system("pause");
+            break;
+        case 2:
+            system("cls");
+            printf("Consultar\n");
+            system("pause");
+            break;
+        case 3:
+            system("cls");
+            printf("Modificar\n");
+            system("pause");
+            break;
+        case 4:
+            system("cls");
+            printf("Eliminar\n");
+            system("pause");
+            break;
+        case 5:
+            break;
+    }
+}
+
+void cargos() {
+    system("cls");
+    int opcion;
+    printf("\tCARGOS\n\n");
     printf("1. Agregar\n");
     printf("2. Consultar\n");
     printf("3. Modificar\n");
