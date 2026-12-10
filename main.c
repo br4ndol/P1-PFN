@@ -1,17 +1,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+typedef struct cargos {
+    int codigo;
+    char nombre[50];
+    float sueldobase;
+}cargos;
+
+
 int menu();
 void empleados();
 void nominas();
 void estaciones();
 void cargos();
 
-typedef struct cargos {
-    int codigo;
-    char nombre[50];
-    float sueldobase;
-}cargos;
 
 int main() {
     int opcion;
