@@ -199,6 +199,20 @@ void cargos() {
 
 }
 void agregarCargos() {
+    float sueldoBase;
+    int codigo;
+    char nombre[50];
     system("cls");
 
+    printf("Codigo\n");
+    scanf("%d", &codigo);
+
+    printf("Nombre del cargo\n");
+    fflush(stdin);
+    gets(nombre);
+
+    printf("Sueldo base\n");
+    scanf("%f", &sueldoBase);
+
+    system("pause");
 }
