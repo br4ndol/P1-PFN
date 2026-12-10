@@ -11,11 +11,14 @@ int menu();
 void empleados();
 void nominas();
 void estaciones();
-void cargos();
+void cargos(Cargos *);
 void agregarCargos(Cargos *);
+void consultarCargos(Cargos);
 
 int main() {
     int opcion;
+
+    Cargos c = {0, "sin registro", 0.0};
 
     do {
         opcion = menu();
@@ -30,7 +33,7 @@ int main() {
                 estaciones();
                 break;
             case 4:
-                cargos();
+                cargos(&c);
                 break;
             case 5:
                 break;
@@ -168,7 +171,7 @@ void estaciones() {
     }
 }
 
-void cargos() {
+void cargos(Cargos *c) {
     system("cls");
     int opcion;
     printf("\tCARGOS\n\n");
@@ -181,13 +184,10 @@ void cargos() {
 
     switch (opcion) {
         case 1:
-            Cargos c;
-            agregarCargos(&c);
+            agregarCargos(c);
             break;
         case 2:
-            system("cls");
-            printf("Consultar\n");
-            system("pause");
+            consultarCargos(*c);
             break;
         case 3:
             system("cls");
@@ -217,5 +217,13 @@ void agregarCargos(Cargos *c) {
     printf("Sueldo base\n");
     scanf("%f", &c->sueldoBase);
 
+    system("pause");
+}
+
+void consultarCargos(Cargos c) {
+    system("cls");
+    printf("%d\n", c.codigo);
+    printf("%s\n", c.nombre);
+    printf("%2.f\n", c.sueldoBase);
     system("pause");
 }
