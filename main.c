@@ -15,6 +15,11 @@ typedef struct Cargos {
     float sueldoBase;
 }Cargos;
 
+typedef struct Estaciones {
+    int codigo;
+    char nombre[50];
+} Estaciones;
+
 // Variables Globales
 int contadorCargos = 0;
 
@@ -22,7 +27,11 @@ int contadorCargos = 0;
 int menu();
 void empleados();
 void nominas();
-void estaciones();
+void estaciones(Estaciones []);
+void agregarEstaciones(Estaciones []);
+void consultarEstaciones(Estaciones []);
+void modificarEstaciones(Estaciones []);
+void eliminarEstaciones(Estaciones []);
 
 // Funciones de Cargos
 void cargos(Cargos *punteroCargo);
