@@ -27,6 +27,8 @@ int contadorCargos = 0;
 int menu();
 void empleados();
 void nominas();
+
+// Funciones de Estaciones
 void estaciones(Estaciones []);
 void agregarEstaciones(Estaciones []);
 void consultarEstaciones(Estaciones []);
