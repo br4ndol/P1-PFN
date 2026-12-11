@@ -477,13 +477,13 @@ void agregarNominas(Nominas *punteroNomina) {
     printf("Otro descuento: ");
     scanf("%f", &punteroNomina->otroDesc);
 
-    int aniosAntiguedad = ano - emp.fechaEntrada.ano;
+    int anosAntiguedad = ano - emp.fechaEntrada.ano;
     if (mes < emp.fechaEntrada.mes || (mes == emp.fechaEntrada.mes && dia < emp.fechaEntrada.dia)) {
-        aniosAntiguedad--;
+        anosAntiguedad--;
     }
 
-    if (aniosAntiguedad >= 1) {
-        int diasVac = (aniosAntiguedad > 5) ? 18 : 14;
+    if (anosAntiguedad >= 1) {
+        int diasVac = (anosAntiguedad > 5) ? 18 : 14;
         punteroNomina->vacaciones = (car.sueldoBase / 23.83) * diasVac;
     } else {
         punteroNomina->vacaciones = 0.0;
