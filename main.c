@@ -102,6 +102,7 @@ void consultarEstaciones();
 int leerEstacionContador();
 void guardarEstacionContador(int contador);
 void modificarEstaciones();
+void eliminarEstaciones();
 
 // Funciones de Cargos
 void cargos(Cargos *punteroCargo);
@@ -779,9 +780,7 @@ void estaciones(Estaciones *punteroEstacion) {
             modificarEstaciones();
             break;
         case 4:
-            system("cls");
-            printf("Eliminar\n");
-            system("pause");
+            eliminarEstaciones();
             break;
         case 5:
             break;
@@ -917,23 +916,78 @@ void modificarEstaciones() {
     system("pause");
 }
 
-void eliminarEstaciones(Estaciones *punteroEstacion) {
+void eliminarEstaciones() {
     system("cls");
 
-    if (punteroEstacion->codigo == 0) {
-        printf("No hay nada que eliminar\n");
-    }else {
-        char confirmar;
-        printf("\nDesea eliminar ? (s/n): ");
-        fflush(stdin);
-        scanf("%c", &confirmar);
+    FILE *f = fopen(ESTACION_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("No hay estaciones registradas\n");
+        system("pause");
+        return;
+    }
 
-        if (confirmar == 's' || confirmar == 'S') {
-            punteroEstacion->codigo = 0;
-            strcpy(punteroEstacion->nombre, "Sin registro");
-           printf("\nEliminado correctamente\n");
+    Estaciones lista[LIM];
+    int total = 0;
+    char linea[256];
+
+    // 1. Traer todas las estaciones a un arreglo
+    while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
+        if (sscanf(linea, "%d;%59[^\n]", &lista[total].codigo, lista[total].nombre) == 2)
+            total++;
+    }
+    fclose(f);
+
+    int codigo, i, posicion = -1;
+
+    // 2. Mostrar y pedir el codigo
+    for (i = 0; i < total; i++) {
+        printf("%02d - %s\n", lista[i].codigo, lista[i].nombre);
+    }
+
+    printf("\nCodigo de la estacion a eliminar: ");
+    scanf("%d", &codigo);
+
+    for (i = 0; i < total; i++) {
+        if (lista[i].codigo == codigo) {
+            posicion = i;
+            break;
         }
     }
+
+    if (posicion == -1) {
+        printf("Estacion no encontrada\n");
+        system("pause");
+        return;
+    }
+
+    // 3. Confirmar
+    char confirmar;
+    printf("Estacion: %s. Desea eliminar? (s/n): ", lista[posicion].nombre);
+    fflush(stdin);
+    scanf("%c", &confirmar);
+
+    if (confirmar != 's' && confirmar != 'S') {
+        printf("No se elimino nada\n");
+        system("pause");
+        return;
+    }
+
+    // 4. Reescribir el archivo sin esa posicion
+    f = fopen(ESTACION_ARCHIVO, "w");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+        return;
+    }
+
+    for (i = 0; i < total; i++) {
+        if (i != posicion) {
+            fprintf(f, "%d;%s\n", lista[i].codigo, lista[i].nombre);
+        }
+    }
+    fclose(f);
+
+    printf("Estacion eliminada correctamente\n");
     system("pause");
 }
 
@@ -1012,6 +1066,7 @@ int guardarCargos(Cargos cargo) {
 }
 
 void consultarCargos() {
+    system("cls");
     Cargos c;
     char linea[256];
     FILE *f = fopen(CARGO_ARCHIVO, "r");
