@@ -1,24 +1,42 @@
+// Librerias
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
+// Constantes
+#define CARGO_ARCHIVO "cargos.txt"
+#define CARGO_CONTADOR "c_contador.txt"
+#define TAM 60
+
+// Estructuras
 typedef struct Cargos {
     int codigo;
-    char nombre[50];
+    char nombre[TAM];
     float sueldoBase;
 }Cargos;
 
+// Variables Globales
+int contadorCargos = 0;
+
+// Funciones
 int menu();
 void empleados();
 void nominas();
 void estaciones();
-void cargos(Cargos *);
-void agregarCargos(Cargos *);
-void consultarCargos(Cargos);
+
+// Funciones de Cargos
+void cargos(Cargos *punteroCargo);
+void agregarCargos(Cargos *punteroCargo);
+int guardarCargos(Cargos cargo);
+void consultarCargos();
+int leerCargoContador();
+void guardarCargoContador(int contador);
+void eliminarCargos(Cargos *punteroCargo);
 
 int main() {
     int opcion;
 
-    Cargos c = {0, "sin registro", 0.0};
+    Cargos c = {0, "", 0.0};
 
     do {
         opcion = menu();
@@ -171,7 +189,11 @@ void estaciones() {
     }
 }
 
-void cargos(Cargos *c) {
+void cargos(Cargos *punteroCargo) {
+
+    contadorCargos = leerCargoContador();
+
+
     system("cls");
     int opcion;
     printf("\tCARGOS\n\n");
@@ -184,10 +206,18 @@ void cargos(Cargos *c) {
 
     switch (opcion) {
         case 1:
-            agregarCargos(c);
+            agregarCargos(punteroCargo);
+            if (guardarCargos(*punteroCargo)) {
+                contadorCargos++;
+                guardarCargoContador(contadorCargos);
+                printf("Producto registrado correctamente\n");
+            }
+            else
+                printf("No se pudo guardar el producto\n");
+            system("pause");
             break;
         case 2:
-            consultarCargos(*c);
+            consultarCargos();
             break;
         case 3:
             system("cls");
@@ -204,26 +234,88 @@ void cargos(Cargos *c) {
     }
 
 }
-void agregarCargos(Cargos *c) {
+void agregarCargos(Cargos *punteroCargo) {
     system("cls");
 
-    printf("Codigo: \n");
-    scanf("%d", &c->codigo);
+    printf("Codigo: %d\n", contadorCargos + 1);
+    punteroCargo->codigo = contadorCargos + 1;
 
-    printf("Nombre del cargo\n");
+    printf("Nombre: ");
     fflush(stdin);
-    gets(c->nombre);
+    gets(punteroCargo->nombre);
 
-    printf("Sueldo base\n");
-    scanf("%f", &c->sueldoBase);
-
-    system("pause");
+    printf("Sueldo base: ");
+    scanf("%f", &punteroCargo->sueldoBase);
 }
 
-void consultarCargos(Cargos c) {
+int guardarCargos(Cargos cargo) {
+    int guardado = 0;
+    FILE *f = fopen(CARGO_ARCHIVO, "a+b");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+    }
+    else {
+        size_t escritos = fwrite(&cargo, sizeof(Cargos), 1, f);
+        if (fclose(f) != 0)
+            escritos = 0;
+        guardado = escritos == 1;
+    }
+    return guardado;
+}
+
+void consultarCargos() {
+    Cargos c;
+    FILE *f = fopen(CARGO_ARCHIVO, "r+b");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+    }
+    else {
+        fread(&c, sizeof(Cargos), 1, f);
+        while (!feof(f)) {
+            printf("%d\t%s\t%f\n", c.codigo, c.nombre, c.sueldoBase);
+            fread(&c, sizeof(Cargos), 1, f);
+        }
+        fclose(f);
+    }
+}
+
+int leerCargoContador() {
+    int contador = 0;
+    FILE *f = fopen(CARGO_CONTADOR, "r");
+    if (f != NULL) {
+        fscanf(f, "%d", &contador);
+        fclose(f);
+    }
+    return contador;
+}
+
+void guardarCargoContador(int contador) {
+    FILE *f = fopen(CARGO_CONTADOR, "w");
+    if (f == NULL)
+        printf("Error al abrir el archivo del contador\n");
+    else {
+        fprintf(f, "%d", contador);
+        fclose(f);
+    }
+}
+
+void eliminarCargos(Cargos *punteroCargo) {
     system("cls");
-    printf("%d\n", c.codigo);
-    printf("%s\n", c.nombre);
-    printf("%2.f\n", c.sueldoBase);
+
+    if (punteroCargo->codigo == 0) {
+        printf("No hay nada que eliminar");
+    }else {
+        char confirmar;
+        printf("\tDesea eliminar ?\n");
+
+        if (confirmar == 'si' || confirmar == 'Si') {
+            punteroCargo->codigo = 0;
+            strcpy(punteroCargo->nombre, "Sin registro");
+            punteroCargo->sueldoBase = 0;
+            printf("\tEliminado correctamente\n");
+        }
+    }
     system("pause");
 }
