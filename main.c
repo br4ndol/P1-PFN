@@ -40,7 +40,7 @@ typedef struct FechaEntrada {
 typedef struct Empleados {
     int codigo;
     char nombre[TAM];
-    char cedula[13];
+    char cedula[16];
     char telefono[16];
     char email[30];
     char direccion[TAM];
@@ -94,6 +94,9 @@ int guardarEmpleado(Empleados empleado);
 int leerEmpleadoContador();
 void guardarEmpleadoContador(int contador);
 void consultarEmpleados();
+void modificarEmpleados();
+void eliminarEmpleados();
+void leerCadena(char *destino, int tamano);
 
 // Funciones de Estaciones
 void estaciones(Estaciones *punteroEstacion);
@@ -120,7 +123,7 @@ int main() {
 
     Cargos c = {0, "", 0.0};
     Estaciones e = {0, ""};
-    Empleados emp = {0, "", "", "", "", "", 0, 0, 0, 0,0, "", 0};
+    Empleados emp = {0, "", "", "", "", "", {0, 0, 0}, 0, 0, "", 0};
     Nominas n = {0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0};
     do {
         opcion = menu();
@@ -197,6 +200,9 @@ void subMenu(char *texto) {
 //######################################################################################################################
 
 void empleados(Empleados *punteroEmpleado) {
+
+    contadorEmpleados = leerEmpleadoContador();
+
     system("cls");
     int opcion = 0;
     subMenu("Empleados");
@@ -208,26 +214,21 @@ void empleados(Empleados *punteroEmpleado) {
             if (guardarEmpleado(*punteroEmpleado)) {
                 contadorEmpleados++;
                 guardarEmpleadoContador(contadorEmpleados);
-                printf("Producto registrado correctamente\n");
+                printf("Empleado registrado correctamente\n");
             }
             else
-                printf("No se pudo guardar el producto\n");
+                printf("No se pudo guardar el empleado\n");
             system("pause");
             break;
         case 2:
-            system("cls");
-            printf("Consultar\n");
+            consultarEmpleados();
             system("pause");
             break;
         case 3:
-            system("cls");
-            printf("Modificar\n");
-            system("pause");
+            modificarEmpleados();
             break;
         case 4:
-            system("cls");
-            printf("Eliminar\n");
-            system("pause");
+            eliminarEmpleados();
             break;
         case 5:
             break;
@@ -241,24 +242,19 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     punteroEmpleado->codigo = contadorEmpleados + 1;
 
     printf("Nombre: ");
-    fflush(stdin);
-    gets(punteroEmpleado->nombre);
+    leerCadena(punteroEmpleado->nombre, TAM);
 
     printf("Cedula: ");
-    fflush(stdin);
-    gets(punteroEmpleado->cedula);
+    leerCadena(punteroEmpleado->cedula, 16);
 
     printf("Telefono: ");
-    fflush(stdin);
-    gets(punteroEmpleado->telefono);
+    leerCadena(punteroEmpleado->telefono, 16);
 
     printf("Corro Electronico: ");
-    fflush(stdin);
-    gets(punteroEmpleado->email);
+    leerCadena(punteroEmpleado->email, 30);
 
     printf("Direccion: ");
-    fflush(stdin);
-    gets(punteroEmpleado->direccion);
+    leerCadena(punteroEmpleado->direccion, TAM);
 
     printf("Fecha - Dia: ");
     scanf("%d", &punteroEmpleado->fechaEntrada.dia);
@@ -281,8 +277,7 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     fflush(stdin);
 
     printf("Tipo de Cuenta Bancaria: ");
-    fflush(stdin);
-    gets(punteroEmpleado->tipoCuentaBancaria);
+    leerCadena(punteroEmpleado->tipoCuentaBancaria, 16);
 
     printf("Cuenta Bancaria: ");
     scanf("%d", &punteroEmpleado->cuentaBancaria);
@@ -291,13 +286,27 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
 
 int guardarEmpleado(Empleados empleado) {
     int guardado = 0;
-    FILE *f = fopen(EMPLEADOS_ARCHIVO, "a");
+    int hayContenido = 0;
+    int ultimoCaracter = 0;
+    FILE *f = fopen(EMPLEADOS_ARCHIVO, "r");
+    if (f != NULL) {
+        int caracter;
+        while ((caracter = fgetc(f)) != EOF) {
+            ultimoCaracter = caracter;
+            hayContenido = 1;
+        }
+        fclose(f);
+    }
+
+    f = fopen(EMPLEADOS_ARCHIVO, "a");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
     }
     else {
-        if (fprintf(f, "%d;%s;%s;%s;%s;%s;%d/%d/%d;%d;%d;%s;%d",
+        if (hayContenido && ultimoCaracter != '\n')
+            fprintf(f, "\n");
+        if (fprintf(f, "%d;%s;%s;%s;%s;%s;%d/%d/%d;%d;%d;%s;%d\n",
             empleado.codigo, empleado.nombre, empleado.cedula, empleado.telefono, empleado.email,
             empleado.direccion, empleado.fechaEntrada.dia, empleado.fechaEntrada.mes, empleado.fechaEntrada.ano,
             empleado.estacion, empleado.cargo, empleado.tipoCuentaBancaria, empleado.cuentaBancaria) > 0)
@@ -310,9 +319,20 @@ int guardarEmpleado(Empleados empleado) {
 
 int leerEmpleadoContador() {
     int contador = 0;
+    int codigo;
+    char linea[512];
     FILE *f = fopen(EMPLEADOS_CONTADOR, "r");
     if (f != NULL) {
         fscanf(f, "%d", &contador);
+        fclose(f);
+    }
+
+    f = fopen(EMPLEADOS_ARCHIVO, "r");
+    if (f != NULL) {
+        while (fgets(linea, sizeof(linea), f) != NULL) {
+            if (sscanf(linea, "%d;", &codigo) == 1 && codigo > contador)
+                contador = codigo;
+        }
         fclose(f);
     }
     return contador;
@@ -328,7 +348,237 @@ void guardarEmpleadoContador(int contador) {
     }
 }
 
-void consultarEmpleados();
+void leerCadena(char *destino, int tamano) {
+    char temporal[512];
+    int largo;
+
+    temporal[0] = '\0';
+    fflush(stdin);
+    if (fgets(temporal, sizeof(temporal), stdin) != NULL) {
+        largo = strlen(temporal);
+        if (largo > 0 && temporal[largo - 1] == '\n')
+            temporal[largo - 1] = '\0';
+    }
+
+    strncpy(destino, temporal, tamano - 1);
+    destino[tamano - 1] = '\0';
+}
+
+void consultarEmpleados() {
+    system("cls");
+    Empleados emp;
+    char linea[512];
+    FILE *f = fopen(EMPLEADOS_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+    }
+    else {
+        while (fgets(linea, sizeof(linea), f) != NULL) {
+            if (sscanf(linea, "%d;%59[^;];%15[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
+                       &emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
+                       &emp.fechaEntrada.dia, &emp.fechaEntrada.mes, &emp.fechaEntrada.ano,
+                       &emp.estacion, &emp.cargo, emp.tipoCuentaBancaria, &emp.cuentaBancaria) == 13) {
+                printf("Codigo: %d\tNombre: %s\tCedula: %s\n", emp.codigo, emp.nombre, emp.cedula);
+                printf("\tTelefono: %s\tEmail: %s\tDireccion: %s\n", emp.telefono, emp.email, emp.direccion);
+                printf("\tFecha entrada: %02d/%02d/%04d\tEstacion: %d\tCargo: %d\tCuenta: %s %d\n\n",
+                       emp.fechaEntrada.dia, emp.fechaEntrada.mes, emp.fechaEntrada.ano,
+                       emp.estacion, emp.cargo, emp.tipoCuentaBancaria, emp.cuentaBancaria);
+            }
+        }
+        fclose(f);
+    }
+}
+
+void modificarEmpleados() {
+    system("cls");
+
+    FILE *f = fopen(EMPLEADOS_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("No hay empleados registrados\n");
+        system("pause");
+        return;
+    }
+
+    Empleados lista[LIM];
+    int total = 0;
+    char linea[512];
+
+    while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
+        if (sscanf(linea, "%d;%59[^;];%15[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
+                   &lista[total].codigo, lista[total].nombre, lista[total].cedula, lista[total].telefono,
+                   lista[total].email, lista[total].direccion, &lista[total].fechaEntrada.dia,
+                   &lista[total].fechaEntrada.mes, &lista[total].fechaEntrada.ano,
+                   &lista[total].estacion, &lista[total].cargo, lista[total].tipoCuentaBancaria,
+                   &lista[total].cuentaBancaria) == 13) {
+            total++;
+        }
+    }
+    fclose(f);
+
+    int codigo, i, posicion = -1;
+
+    consultarEmpleados();
+    printf("\nCodigo del empleado a modificar: ");
+    scanf("%d", &codigo);
+
+    for (i = 0; i < total; i++) {
+        if (lista[i].codigo == codigo) {
+            posicion = i;
+            break;
+        }
+    }
+
+    if (posicion == -1) {
+        printf("Empleado no encontrado\n");
+        system("pause");
+        return;
+    }
+
+    printf("Nombre actual: %s\n", lista[posicion].nombre);
+    printf("Nuevo nombre: ");
+    leerCadena(lista[posicion].nombre, TAM);
+
+    printf("Cedula actual: %s\n", lista[posicion].cedula);
+    printf("Nueva cedula: ");
+    leerCadena(lista[posicion].cedula, 16);
+
+    printf("Telefono actual: %s\n", lista[posicion].telefono);
+    printf("Nuevo telefono: ");
+    leerCadena(lista[posicion].telefono, 16);
+
+    printf("Email actual: %s\n", lista[posicion].email);
+    printf("Nuevo email: ");
+    leerCadena(lista[posicion].email, 30);
+
+    printf("Direccion actual: %s\n", lista[posicion].direccion);
+    printf("Nueva direccion: ");
+    leerCadena(lista[posicion].direccion, TAM);
+
+    printf("Fecha actual: %02d/%02d/%04d\n", lista[posicion].fechaEntrada.dia,
+           lista[posicion].fechaEntrada.mes, lista[posicion].fechaEntrada.ano);
+    printf("Nueva fecha - Dia: ");
+    scanf("%d", &lista[posicion].fechaEntrada.dia);
+    printf("Nueva fecha - Mes: ");
+    scanf("%d", &lista[posicion].fechaEntrada.mes);
+    printf("Nueva fecha - Año: ");
+    scanf("%d", &lista[posicion].fechaEntrada.ano);
+
+    printf("Estacion actual: %d\n", lista[posicion].estacion);
+    printf("Nueva estacion (Codigo): ");
+    scanf("%d", &lista[posicion].estacion);
+
+    printf("Cargo actual: %d\n", lista[posicion].cargo);
+    printf("Nuevo cargo (Codigo): ");
+    scanf("%d", &lista[posicion].cargo);
+
+    printf("Tipo de cuenta actual: %s\n", lista[posicion].tipoCuentaBancaria);
+    printf("Nuevo tipo de cuenta: ");
+    leerCadena(lista[posicion].tipoCuentaBancaria, 16);
+
+    printf("Cuenta actual: %d\n", lista[posicion].cuentaBancaria);
+    printf("Nueva cuenta: ");
+    scanf("%d", &lista[posicion].cuentaBancaria);
+
+    f = fopen(EMPLEADOS_ARCHIVO, "w");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+        return;
+    }
+
+    for (i = 0; i < total; i++) {
+        fprintf(f, "%d;%s;%s;%s;%s;%s;%d/%d/%d;%d;%d;%s;%d\n",
+                lista[i].codigo, lista[i].nombre, lista[i].cedula, lista[i].telefono, lista[i].email,
+                lista[i].direccion, lista[i].fechaEntrada.dia, lista[i].fechaEntrada.mes,
+                lista[i].fechaEntrada.ano, lista[i].estacion, lista[i].cargo,
+                lista[i].tipoCuentaBancaria, lista[i].cuentaBancaria);
+    }
+    fclose(f);
+
+    printf("Empleado modificado correctamente\n");
+    system("pause");
+}
+
+void eliminarEmpleados() {
+    system("cls");
+
+    FILE *f = fopen(EMPLEADOS_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("No hay empleados registrados\n");
+        system("pause");
+        return;
+    }
+
+    Empleados lista[LIM];
+    int total = 0;
+    char linea[512];
+
+    while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
+        if (sscanf(linea, "%d;%59[^;];%15[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
+                   &lista[total].codigo, lista[total].nombre, lista[total].cedula, lista[total].telefono,
+                   lista[total].email, lista[total].direccion, &lista[total].fechaEntrada.dia,
+                   &lista[total].fechaEntrada.mes, &lista[total].fechaEntrada.ano,
+                   &lista[total].estacion, &lista[total].cargo, lista[total].tipoCuentaBancaria,
+                   &lista[total].cuentaBancaria) == 13) {
+            total++;
+        }
+    }
+    fclose(f);
+
+    int codigo, i, posicion = -1;
+
+    for (i = 0; i < total; i++) {
+        printf("%02d - %s (%s)\n", lista[i].codigo, lista[i].nombre, lista[i].cedula);
+    }
+
+    printf("\nCodigo del empleado a eliminar: ");
+    scanf("%d", &codigo);
+
+    for (i = 0; i < total; i++) {
+        if (lista[i].codigo == codigo) {
+            posicion = i;
+            break;
+        }
+    }
+
+    if (posicion == -1) {
+        printf("Empleado no encontrado\n");
+        system("pause");
+        return;
+    }
+
+    char confirmar;
+    printf("Empleado: %s. Desea eliminar? (s/n): ", lista[posicion].nombre);
+    fflush(stdin);
+    scanf("%c", &confirmar);
+
+    if (confirmar != 's' && confirmar != 'S') {
+        printf("No se elimino nada\n");
+        system("pause");
+        return;
+    }
+
+    f = fopen(EMPLEADOS_ARCHIVO, "w");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+        return;
+    }
+
+    for (i = 0; i < total; i++) {
+        if (i != posicion) {
+            fprintf(f, "%d;%s;%s;%s;%s;%s;%d/%d/%d;%d;%d;%s;%d\n",
+                    lista[i].codigo, lista[i].nombre, lista[i].cedula, lista[i].telefono, lista[i].email,
+                    lista[i].direccion, lista[i].fechaEntrada.dia, lista[i].fechaEntrada.mes,
+                    lista[i].fechaEntrada.ano, lista[i].estacion, lista[i].cargo,
+                    lista[i].tipoCuentaBancaria, lista[i].cuentaBancaria);
+        }
+    }
+    fclose(f);
+
+    printf("Empleado eliminado correctamente\n");
+    system("pause");
+}
 
 //######################################################################################################################
 //###########################################        Nominas         ###################################################
@@ -429,7 +679,7 @@ void agregarNominas(Nominas *punteroNomina) {
     }
 
     while (fgets(linea, sizeof(linea), femp) != NULL) {
-        if (sscanf(linea, "%d;%59[^;];%12[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
+        if (sscanf(linea, "%d;%59[^;];%15[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
                    &emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
                    &emp.fechaEntrada.dia, &emp.fechaEntrada.mes, &emp.fechaEntrada.ano,
                    &emp.estacion, &emp.cargo, emp.tipoCuentaBancaria, &emp.cuentaBancaria) == 13) {
@@ -597,7 +847,7 @@ void consultarNominas() {
                     if (femp != NULL) {
                         char lineaE[512];
                         while (fgets(lineaE, sizeof(lineaE), femp) != NULL) {
-                            if (sscanf(lineaE, "%d;%59[^;];%12[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
+                            if (sscanf(lineaE, "%d;%59[^;];%15[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
                                        &emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
                                        &emp.fechaEntrada.dia, &emp.fechaEntrada.mes, &emp.fechaEntrada.ano,
                                        &emp.estacion, &emp.cargo, emp.tipoCuentaBancaria, &emp.cuentaBancaria) == 13) {
