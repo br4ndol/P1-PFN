@@ -236,6 +236,8 @@ void eliminarCargos(Cargos *c) {
     }else {
         char confirmar;
         printf("\tDesea eliminar ?\n");
+        fflush(stdin);
+        scanf("%c", &confirmar);
 
         if (confirmar == 'si' || confirmar == 'Si') {
             c->codigo = 0;
