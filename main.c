@@ -6,6 +6,8 @@
 // Constantes
 #define CARGO_ARCHIVO "cargos.dat"
 #define CARGO_CONTADOR "c_contador.dat"
+#define ESTACION_ARCHIVO "estacion.dat"
+#define ESTACION_CONTADOR "estacion.cont"
 #define TAM 60
 
 // Estructuras
@@ -17,11 +19,12 @@ typedef struct Cargos {
 
 typedef struct Estaciones {
     int codigo;
-    char nombre[50];
+    char nombre[TAM];
 } Estaciones;
 
 // Variables Globales
 int contadorCargos = 0;
+int contadorEstaciones = 0;
 
 // Funciones
 int menu();
@@ -32,6 +35,8 @@ void nominas();
 void estaciones(Estaciones []);
 void agregarEstaciones(Estaciones []);
 void consultarEstaciones(Estaciones []);
+int leerEstacionContador();
+void guardarEstacionContador(int contador);
 void modificarEstaciones(Estaciones []);
 void eliminarEstaciones(Estaciones []);
 
@@ -233,6 +238,26 @@ void consultarEstaciones(Estaciones e[]) {
         }
     }
     system("pause");
+}
+
+int leerEstacionContador() {
+    int contador = 0;
+    FILE *f = fopen(ESTACION_CONTADOR, "r");
+    if (f != NULL) {
+        fscanf(f, "%d", &contador);
+        fclose(f);
+    }
+    return contador;
+}
+
+void guardarEstacionContador(int contador) {
+    FILE *f = fopen(ESTACION_CONTADOR, "w");
+    if (f == NULL)
+        printf("Error al abrir el archivo del contador\n");
+    else {
+        fprintf(f, "%d", contador);
+        fclose(f);
+    }
 }
 
 void modificarEstaciones(Estaciones e[]) {
