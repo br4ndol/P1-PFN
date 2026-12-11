@@ -4,8 +4,8 @@
 #include <string.h>
 
 // Constantes
-#define CARGO_ARCHIVO "cargos.txt"
-#define CARGO_CONTADOR "c_contador.txt"
+#define CARGO_ARCHIVO "cargos.dat"
+#define CARGO_CONTADOR "c_contador.dat"
 #define TAM 60
 
 // Estructuras
@@ -43,7 +43,7 @@ void guardarCargoContador(int contador);
 void eliminarCargos(Cargos *punteroCargo);
 
 int main() {
-    int opcion;
+    int opcion = 0;
 
     Cargos c = {0, "", 0.0};
     Estaciones e = {0, ""};
@@ -77,20 +77,23 @@ int main() {
 
 int menu() {
     system("cls");
-    int opcion;
+    int opcion = 0;
     printf("\tMENU\n\n");
     printf("1. Empleados\n");
     printf("2. Nominas\n");
     printf("3. Estacion\n");
     printf("4. Cargos\n");
     printf("5. Salir\n");
-    scanf("%d", &opcion);
+    if (scanf("%d", &opcion) != 1) {
+        fflush(stdin);
+        opcion = 0;
+    }
     return opcion;
 }
 
 void empleados() {
     system("cls");
-    int opcion;
+    int opcion = 0;
     printf("\tEMPLEADOS\n\n");
     printf("1. Agregar\n");
     printf("2. Consultar\n");
@@ -127,7 +130,7 @@ void empleados() {
 
 void nominas() {
     system("cls");
-    int opcion;
+    int opcion = 0;
     printf("\tNOMINAS\n\n");
     printf("1. Agregar\n");
     printf("2. Consultar\n");
@@ -164,7 +167,7 @@ void nominas() {
 
 void estaciones(Estaciones e[]) {
     system("cls");
-    int opcion;
+    int opcion = 0;
     printf("\tESTACIONES\n\n");
     printf("1. Agregar\n");
     printf("2. Consultar\n");
@@ -287,7 +290,7 @@ void cargos(Cargos *punteroCargo) {
 
 
     system("cls");
-    int opcion;
+    int opcion = 0;
     printf("\tCARGOS\n\n");
     printf("1. Agregar\n");
     printf("2. Consultar\n");
@@ -338,39 +341,42 @@ void agregarCargos(Cargos *punteroCargo) {
 
     printf("Sueldo base: ");
     scanf("%f", &punteroCargo->sueldoBase);
+    fflush(stdin);
 }
 
 int guardarCargos(Cargos cargo) {
     int guardado = 0;
-    FILE *f = fopen(CARGO_ARCHIVO, "a+b");
+    FILE *f = fopen(CARGO_ARCHIVO, "a");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
     }
     else {
-        size_t escritos = fwrite(&cargo, sizeof(Cargos), 1, f);
+        if (fprintf(f, "%d;%s;%.2f\n", cargo.codigo, cargo.nombre, cargo.sueldoBase) > 0)
+            guardado = 1;
         if (fclose(f) != 0)
-            escritos = 0;
-        guardado = escritos == 1;
+            guardado = 0;
     }
     return guardado;
 }
 
 void consultarCargos() {
     Cargos c;
-    FILE *f = fopen(CARGO_ARCHIVO, "r+b");
+    char linea[256];
+    FILE *f = fopen(CARGO_ARCHIVO, "r");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
     }
     else {
-        fread(&c, sizeof(Cargos), 1, f);
-        while (!feof(f)) {
-            printf("%d\t%s\t%f\n", c.codigo, c.nombre, c.sueldoBase);
-            fread(&c, sizeof(Cargos), 1, f);
+        while (fgets(linea, sizeof(linea), f) != NULL) {
+            if (sscanf(linea, "%d;%59[^;];%f",
+                       &c.codigo, c.nombre, &c.sueldoBase) == 3)
+                printf("%d\t%s\t%f\n", c.codigo, c.nombre, c.sueldoBase);
         }
         fclose(f);
     }
+    system("pause");
 }
 
 int leerCargoContador() {
