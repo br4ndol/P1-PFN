@@ -9,6 +9,10 @@
 
 #define ESTACION_ARCHIVO "estaciones.dat"
 #define ESTACION_CONTADOR "e_contador.dat"
+
+#define EMPLEADOS_ARCHIVO "empleados.dat"
+#define EMPLEADOS_CONTADOR "empleados.cont"
+
 #define TAM 60
 
 // Estructuras
@@ -23,14 +27,33 @@ typedef struct Estaciones {
     char nombre[TAM];
 } Estaciones;
 
+typedef struct FechaEntrada {
+    int dia;
+    int mes;
+    int ano;
+} FechaEntrada;
+
+typedef struct Empleados {
+    int codigo;
+    char nombre[TAM];
+    char cedula[13];
+    char telefono[16];
+    char email[30];
+    char direccion[TAM];
+    FechaEntrada fechaEntrada;
+} Empleados;
+
 // Variables Globales
 int contadorCargos = 0;
 int contadorEstaciones = 0;
+int contadorEmpleados = 0;
 
 // Funciones
 int menu();
 void empleados();
 void nominas();
+
+//Funciones de Empleados
 
 // Funciones de Estaciones
 void estaciones(Estaciones *punteroEstacion);
