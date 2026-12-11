@@ -44,6 +44,7 @@ typedef struct Empleados {
     char email[30];
     char direccion[TAM];
     FechaEntrada fechaEntrada;
+    int estacion;
     int cargo;
     char tipoCuentaBancaria[16];
     int cuentaBancaria;
@@ -56,10 +57,10 @@ int contadorEmpleados = 0;
 
 // Funciones
 int menu();
-void empleados();
 void nominas();
 
 //Funciones de Empleados
+void empleados();
 void agregarEmpleados(Empleados *punteroEmpleados);
 int leerEmpleadoContador();
 void guardarEmpleadoContador(int contador);
@@ -86,6 +87,7 @@ int main() {
 
     Cargos c = {0, "", 0.0};
     Estaciones e = {0, ""};
+    Empleados emp = {0, "", "", "", "", "", 0, 0, 0, 0,"", 0};
 
     do {
         opcion = menu();
@@ -168,12 +170,23 @@ void empleados() {
 }
 
 void agregarEmpleado(Empleados *punteroEmpleado) {
+    system("cls");
 
+    printf("Codigo: %d\n", contadorCargos + 1);
+    punteroEmpleado->codigo = contadorCargos + 1;
+
+    printf("Nombre: ");
+    fflush(stdin);
+    gets(punteroEmpleado->nombre);
+
+    printf("Sueldo base: ");
+    scanf("%f", &punteroEmpleado->sueldoBase);
+    fflush(stdin);
 }
 
 int leerEmpleadoContador() {
     int contador = 0;
-    FILE *f = fopen(CARGO_CONTADOR, "r");
+    FILE *f = fopen(EMPLEADOS_CONTADOR, "r");
     if (f != NULL) {
         fscanf(f, "%d", &contador);
         fclose(f);
@@ -182,7 +195,7 @@ int leerEmpleadoContador() {
 }
 
 void guardarEmpleadoContador(int contador) {
-    FILE *f = fopen(CARGO_CONTADOR, "w");
+    FILE *f = fopen(EMPLEADOS_CONTADOR, "w");
     if (f == NULL)
         printf("Error al abrir el archivo del contador\n");
     else {
