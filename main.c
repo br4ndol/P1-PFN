@@ -57,6 +57,9 @@ void empleados();
 void nominas();
 
 //Funciones de Empleados
+void agregarEmpleados(Empleados *punteroEmpleados);
+int leerEmpleadoContador();
+void guardarEmpleadoContador(int contador);
 
 // Funciones de Estaciones
 void estaciones(Estaciones *punteroEstacion);
@@ -158,6 +161,30 @@ void empleados() {
             break;
         case 5:
             break;
+    }
+}
+
+void agregarEmpleado(Empleados *punteroEmpleado) {
+
+}
+
+int leerEmpleadoContador() {
+    int contador = 0;
+    FILE *f = fopen(CARGO_CONTADOR, "r");
+    if (f != NULL) {
+        fscanf(f, "%d", &contador);
+        fclose(f);
+    }
+    return contador;
+}
+
+void guardarEmpleadoContador(int contador) {
+    FILE *f = fopen(CARGO_CONTADOR, "w");
+    if (f == NULL)
+        printf("Error al abrir el archivo del contador\n");
+    else {
+        fprintf(f, "%d", contador);
+        fclose(f);
     }
 }
 
