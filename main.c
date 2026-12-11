@@ -264,7 +264,10 @@ int guardarEmpleado(Empleados empleado) {
         system("pause");
     }
     else {
-        if (fprintf(f, "%d;%s;%s;%s;%s;%s;%d;%d;%d;%d;%d;%s;%d", empleado.codigo, empleado.nombre, empleado.cedula, empleado.telefono, empleado.email, empleado.direccion, empleado.fechaEntrada.dia, empleado.fechaEntrada.mes, empleado.fechaEntrada.ano, empleado.estacion, empleado.cargo, empleado.tipoCuentaBancaria, empleado.cuentaBancaria) > 0)
+        if (fprintf(f, "%d;%s;%s;%s;%s;%s;%d;%d;%d;%d;%d;%s;%d",
+            empleado.codigo, empleado.nombre, empleado.cedula, empleado.telefono, empleado.email,
+            empleado.direccion, empleado.fechaEntrada.dia, empleado.fechaEntrada.mes, empleado.fechaEntrada.ano,
+            empleado.estacion, empleado.cargo, empleado.tipoCuentaBancaria, empleado.cuentaBancaria) > 0)
             guardado = 1;
         if (fclose(f) != 0)
             guardado = 0;
