@@ -204,8 +204,8 @@ void empleados(Empleados *punteroEmpleado) {
 void agregarEmpleado(Empleados *punteroEmpleado) {
     system("cls");
 
-    printf("Codigo: %d\n", contadorCargos + 1);
-    punteroEmpleado->codigo = contadorCargos + 1;
+    printf("Codigo: %d\n", contadorEmpleados + 1);
+    punteroEmpleado->codigo = contadorEmpleados + 1;
 
     printf("Nombre: ");
     fflush(stdin);
@@ -264,7 +264,7 @@ int guardarEmpleado(Empleados empleado) {
         system("pause");
     }
     else {
-        if (fprintf(f, "%d;%s;%s;%s;%s;%s;%d;%d;%d;%d;%d;%s;%d",
+        if (fprintf(f, "%d;%s;%s;%s;%s;%s;%d/%d/%d;%d;%d;%s;%d",
             empleado.codigo, empleado.nombre, empleado.cedula, empleado.telefono, empleado.email,
             empleado.direccion, empleado.fechaEntrada.dia, empleado.fechaEntrada.mes, empleado.fechaEntrada.ano,
             empleado.estacion, empleado.cargo, empleado.tipoCuentaBancaria, empleado.cuentaBancaria) > 0)
