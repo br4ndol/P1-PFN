@@ -5,10 +5,10 @@
 
 // Constantes
 #define CARGO_ARCHIVO "cargos.dat"
-#define CARGO_CONTADOR "c_contador.dat"
+#define CARGO_CONTADOR "cargos.cont"
 
 #define ESTACION_ARCHIVO "estaciones.dat"
-#define ESTACION_CONTADOR "e_contador.dat"
+#define ESTACION_CONTADOR "estaciones.cont"
 
 #define EMPLEADOS_ARCHIVO "empleados.dat"
 #define EMPLEADOS_CONTADOR "empleados.cont"
