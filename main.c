@@ -269,7 +269,7 @@ void guardarEmpleadoContador(int contador) {
     }
 }
 
-void nominas() {
+void nominas(Nominas *punteroNomina) {
     system("cls");
     int opcion = 0;
     printf("\tNOMINAS\n\n");
