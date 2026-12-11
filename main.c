@@ -112,8 +112,7 @@ void consultarCargos();
 void modificarCargos();
 int leerCargoContador();
 void guardarCargoContador(int contador);
-void modificarCargos();
-void eliminarCargos(Cargos *punteroCargo);
+void eliminarCargos();
 
 int main() {
     int opcion = 0;
@@ -930,7 +929,6 @@ void eliminarEstaciones() {
     int total = 0;
     char linea[256];
 
-    // 1. Traer todas las estaciones a un arreglo
     while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
         if (sscanf(linea, "%d;%59[^\n]", &lista[total].codigo, lista[total].nombre) == 2)
             total++;
@@ -939,7 +937,6 @@ void eliminarEstaciones() {
 
     int codigo, i, posicion = -1;
 
-    // 2. Mostrar y pedir el codigo
     for (i = 0; i < total; i++) {
         printf("%02d - %s\n", lista[i].codigo, lista[i].nombre);
     }
@@ -960,7 +957,6 @@ void eliminarEstaciones() {
         return;
     }
 
-    // 3. Confirmar
     char confirmar;
     printf("Estacion: %s. Desea eliminar? (s/n): ", lista[posicion].nombre);
     fflush(stdin);
@@ -972,7 +968,6 @@ void eliminarEstaciones() {
         return;
     }
 
-    // 4. Reescribir el archivo sin esa posicion
     f = fopen(ESTACION_ARCHIVO, "w");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
@@ -1025,9 +1020,7 @@ void cargos(Cargos *punteroCargo) {
             modificarCargos();
             break;
         case 4:
-            system("cls");
-            printf("Eliminar\n");
-            system("pause");
+            eliminarCargos();
             break;
         case 5:
             break;
@@ -1174,23 +1167,74 @@ void modificarCargos() {
     system("pause");
 }
 
-void eliminarCargos(Cargos *punteroCargo) {
+void eliminarCargos() {
     system("cls");
 
-    if (punteroCargo->codigo == 0) {
-        printf("No hay nada que eliminar");
-    }else {
-        char confirmar;
-        printf("\tDesea eliminar ? (s/n): ");
-        fflush(stdin);
-        scanf("%c", &confirmar);
+    FILE *f = fopen(CARGO_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("No hay cargos registrados\n");
+        system("pause");
+        return;
+    }
 
-        if (confirmar == 's' || confirmar == 'S') {
-            punteroCargo->codigo = 0;
-            strcpy(punteroCargo->nombre, "Sin registro");
-            punteroCargo->sueldoBase = 0;
-            printf("\tEliminado correctamente\n");
+    Cargos lista[LIM];
+    int total = 0;
+    char linea[256];
+
+    while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
+        if (sscanf(linea, "%d;%59[^;];%f", &lista[total].codigo, lista[total].nombre,
+                   &lista[total].sueldoBase) == 3)
+            total++;
+    }
+    fclose(f);
+
+    int codigo, i, posicion = -1;
+
+    for (i = 0; i < total; i++) {
+        printf("%02d - %s (%.2f)\n", lista[i].codigo, lista[i].nombre, lista[i].sueldoBase);
+    }
+
+    printf("\nCodigo del cargo a eliminar: ");
+    scanf("%d", &codigo);
+
+    for (i = 0; i < total; i++) {
+        if (lista[i].codigo == codigo) {
+            posicion = i;
+            break;
         }
     }
+
+    if (posicion == -1) {
+        printf("Cargo no encontrado\n");
+        system("pause");
+        return;
+    }
+
+    char confirmar;
+    printf("Cargo: %s. Desea eliminar? (s/n): ", lista[posicion].nombre);
+    fflush(stdin);
+    scanf("%c", &confirmar);
+
+    if (confirmar != 's' && confirmar != 'S') {
+        printf("No se elimino nada\n");
+        system("pause");
+        return;
+    }
+
+    f = fopen(CARGO_ARCHIVO, "w");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+        return;
+    }
+
+    for (i = 0; i < total; i++) {
+        if (i != posicion) {
+            fprintf(f, "%d;%s;%.2f\n", lista[i].codigo, lista[i].nombre, lista[i].sueldoBase);
+        }
+    }
+    fclose(f);
+
+    printf("Cargo eliminado correctamente\n");
     system("pause");
 }
