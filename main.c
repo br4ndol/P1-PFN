@@ -338,13 +338,13 @@ void nominas(Nominas *punteroNomina) {
 void agregarNominas(Nominas *punteroNomina) {
     system("cls");
     char linea[512];
+    int dia, mes, año;
     int buscarEstacion, buscarEmpleado;
     int estEncontrada = 0, empEncontrado = 0, cargoEncontrado = 0;
     Estaciones est;
     Empleados emp;
     Cargos car;
 
-    printf("\tAGREGAR NOMINA\n\n");
     FILE *fe = fopen(ESTACION_ARCHIVO, "r");
     if (fe == NULL) {
         printf("No hay estaciones registradas.\n");
@@ -438,22 +438,32 @@ void agregarNominas(Nominas *punteroNomina) {
     printf("Otro descuento: ");
     scanf("%f", &punteroNomina->otroDesc);
 
-    char opVac, opReg;
-    printf("Aplica vacaciones? (s/n): ");
-    fflush(stdin);
-    scanf("%c", &opVac);
-    punteroNomina->vacaciones = (opVac == 's' || opVac == 'S') ? (car.sueldoBase / 23.83) * 14 : 0.0;
+    int aniosAntiguedad = año - emp.fechaEntrada.ano;
+    if (mes < emp.fechaEntrada.mes || (mes == emp.fechaEntrada.mes && dia < emp.fechaEntrada.dia)) {
+        aniosAntiguedad--;
+    }
 
-    printf("Aplica regalia pascual? (s/n): ");
-    fflush(stdin);
-    scanf("%c", &opReg);
-    punteroNomina->regalia = (opReg == 's' || opReg == 'S') ? car.sueldoBase : 0.0;
+    if (aniosAntiguedad >= 1) {
+        int diasVac = (aniosAntiguedad > 5) ? 18 : 14;
+        punteroNomina->vacaciones = (car.sueldoBase / 23.83) * diasVac;
+    } else {
+        punteroNomina->vacaciones = 0.0;
+    }
+
+    // 2. Calculo automatico de Regalia Pascual (si el mes de nomina es 12)
+    if (mes == 12) {
+        int mesesTrabajados = (emp.fechaEntrada.ano < año) ? 12 : (12 - emp.fechaEntrada.mes + 1);
+        if (mesesTrabajados < 1) mesesTrabajados = 1;
+        punteroNomina->regalia = (car.sueldoBase * mesesTrabajados) / 12.0;
+    } else {
+        punteroNomina->regalia = 0.0;
+    }
 
     punteroNomina->totalIngreso = punteroNomina->sueldoQuincena + punteroNomina->incentivo +
                                   punteroNomina->comision + punteroNomina->vacaciones + punteroNomina->regalia;
 
-    float baseCotizable = punteroNomina->sueldoQuincena + punteroNomina->comision + punteroNomina->vacaciones;
-    punteroNomina->descAFP = baseCotizable * 0.0287;
+    float base = punteroNomina->sueldoQuincena + punteroNomina->comision + punteroNomina->vacaciones;
+    punteroNomina->descAFP = base* 0.0287;
 
     punteroNomina->totalDeducciones = punteroNomina->descAFP + punteroNomina->otroDesc;
     punteroNomina->sueldoNeto = punteroNomina->totalIngreso - punteroNomina->totalDeducciones;
