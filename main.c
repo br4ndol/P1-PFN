@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 typedef struct Cargos {
     int codigo;
@@ -8,31 +7,18 @@ typedef struct Cargos {
     float sueldoBase;
 }Cargos;
 
-typedef struct Estaciones {
-    int codigo;
-    char nombre[50];
-}Estaciones;
-
 int menu();
 void empleados();
 void nominas();
-
-void estaciones(Estaciones *);
-void agregarEstaciones(Estaciones *);
-void consultarEstaciones(Estaciones);
-void modificarEstaciones(Estaciones *);
-void eliminarEstaciones(Estaciones *);
-
+void estaciones();
 void cargos(Cargos *);
 void agregarCargos(Cargos *);
 void consultarCargos(Cargos);
-void eliminarCargos(Cargos *c);
 
 int main() {
     int opcion;
 
     Cargos c = {0, "sin registro", 0.0};
-    Estaciones e = {0, "Sin registrar"};
 
     do {
         opcion = menu();
@@ -44,7 +30,7 @@ int main() {
                 nominas();
                 break;
             case 3:
-                estaciones(&e);
+                estaciones();
                 break;
             case 4:
                 cargos(&c);
@@ -148,7 +134,7 @@ void nominas() {
     }
 }
 
-void estaciones(Estaciones *e) {
+void estaciones() {
     system("cls");
     int opcion;
     printf("\tESTACIONES\n\n");
@@ -161,62 +147,28 @@ void estaciones(Estaciones *e) {
 
     switch (opcion) {
         case 1:
-            agregarEstaciones(e);
+            system("cls");
+            printf("Agregar\n");
+            system("pause");
             break;
         case 2:
-          consultarEstaciones(*e);
+            system("cls");
+            printf("Consultar\n");
+            system("pause");
             break;
         case 3:
-           modificarEstaciones(e);
+            system("cls");
+            printf("Modificar\n");
+            system("pause");
             break;
         case 4:
-            eliminarEstaciones(e);
+            system("cls");
+            printf("Eliminar\n");
+            system("pause");
             break;
         case 5:
             break;
     }
-}
-
-void agregarEstaciones(Estaciones *e) {
-    system("cls");
-
-    printf("Codigo: \n");
-    scanf("%d", &e->codigo);
-
-    printf("Nombre del estacion\n");
-    fflush(stdin);
-    gets(e->nombre);
-
-    system("pause");
-}
-
-void consultarEstaciones(Estaciones e) {
-    system("cls");
-    printf("%d\n", e.codigo);
-    printf("%s\n", e.nombre);
-    system("pause");
-}
-
-void modificarEstaciones(Estaciones *e) {
-    
-}
-
-void eliminarEstaciones(Estaciones *e) {
-    system("cls");
-    if (e->codigo == 0) {
-        printf("No hay nada que eliminar\n");
-    }else {
-        char confirmar;
-        printf("Desea eliminar ?\n");
-        fflush(stdin);
-        scanf("%c", &confirmar);
-
-        if (confirmar == 'si' || confirmar == 'Si') {
-            e->codigo = 0;
-            strcpy(e->nombre, "Sin registro");
-        }
-    }
-    system("pause");
 }
 
 void cargos(Cargos *c) {
@@ -243,7 +195,9 @@ void cargos(Cargos *c) {
             system("pause");
             break;
         case 4:
-            eliminarCargos(c);
+            system("cls");
+            printf("Eliminar\n");
+            system("pause");
             break;
         case 5:
             break;
@@ -271,26 +225,5 @@ void consultarCargos(Cargos c) {
     printf("%d\n", c.codigo);
     printf("%s\n", c.nombre);
     printf("%2.f\n", c.sueldoBase);
-    system("pause");
-}
-
-void eliminarCargos(Cargos *c) {
-    system("cls");
-
-    if (c->codigo == 0) {
-        printf("No hay nada que eliminar");
-    }else {
-        char confirmar;
-        printf("\tDesea eliminar ?\n");
-        fflush(stdin);
-        scanf("%c", &confirmar);
-
-        if (confirmar == 'si' || confirmar == 'Si') {
-            c->codigo = 0;
-            strcpy(c->nombre, "Sin registro");
-            c->sueldoBase = 0;
-            printf("\tEliminado correctamente\n");
-        }
-    }
     system("pause");
 }
