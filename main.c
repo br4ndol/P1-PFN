@@ -161,7 +161,7 @@ void nominas() {
     }
 }
 
-void estaciones() {
+void estaciones(Estaciones e[]) {
     system("cls");
     int opcion;
     printf("\tESTACIONES\n\n");
@@ -196,6 +196,26 @@ void estaciones() {
         case 5:
             break;
     }
+}
+
+void agregarEstaciones(Estaciones e[]) {
+    system("cls");
+    int posicion = -1;
+    int codigoA = 1;
+
+    for (int i = 0; i < 50; i++) {
+        if (e[i].codigo >= codigoA) {
+            codigoA = e[i].codigo + 1;
+        }
+        if (e[i].codigo == 0 && posicion == -1) {
+           posicion = i;
+        }
+    }
+    printf("Codigo: %d\n", e[posicion].codigo);
+
+    printf("Nombre de la estacion: ");
+    fflush(stdin);
+    fgets(e[posicion].nombre, 50, stdin);
 }
 
 void cargos(Cargos *punteroCargo) {
