@@ -104,7 +104,7 @@ int main() {
 
     Cargos c = {0, "", 0.0};
     Estaciones e = {0, ""};
-    Empleados emp = {0, "", "", "", "", "", 0, 0, 0, 0,"", 0};
+    Empleados emp = {0, "", "", "", "", "", 0, 0, 0, 0,0, "", 0};
 
     do {
         opcion = menu();
@@ -196,8 +196,32 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     fflush(stdin);
     gets(punteroEmpleado->nombre);
 
-    printf("Sueldo base: ");
-    scanf("%f", &punteroEmpleado->sueldoBase);
+    printf("Cedula: ");
+    fflush(stdin);
+    gets(punteroEmpleado->cedula);
+
+    printf("Telefono: ");
+    fflush(stdin);
+    gets(punteroEmpleado->telefono);
+
+    printf("Corro Electronico: ");
+    fflush(stdin);
+    gets(punteroEmpleado->email);
+
+    printf("Direccion: ");
+    fflush(stdin);
+    gets(punteroEmpleado->direccion);
+
+    printf("Fecha - Dia: ");
+    scanf("%d", &punteroEmpleado->fechaEntrada.dia);
+    fflush(stdin);
+
+    printf("Fecha - Mes: ");
+    scanf("%d", &punteroEmpleado->fechaEntrada.mes);
+    fflush(stdin);
+
+    printf("Fecha - Año: ");
+    scanf("%d", &punteroEmpleado->fechaEntrada.ano);
     fflush(stdin);
 }
 
