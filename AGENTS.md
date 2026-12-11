@@ -1,0 +1,84 @@
+# P1-PFN — Programación 1 (UCNE)
+
+Práctica final de nómina en C, nivel principiante. El estilo es el del profesor
+(Dev-C++), no el de un proyecto profesional.
+
+## Fuentes de verdad
+
+- `Notas/practicaFinalNomina.md` — mandato de la práctica final: requisitos, pruebas y entrega.
+- `Notas/Fundamentos_Programacion_C_Resumen_Completo.md` — material del profesor. Antes de
+  introducir algo nuevo, comprobar que aparezca ahí.
+- `Notas/Archivos.md` — patrón de archivos de texto del curso: `fgets` + `sscanf` + `%59[^;]`.
+- `Notas/Menu/` — vault de Obsidian con la salida esperada por operación; varias notas están vacías.
+  La nómina espera "Desc. ISR", que el código aún no calcula.
+- `Notas/PENDIENTES.md` — checklist hecho/falta; puede atrasarse respecto al código.
+- El mandato **prohíbe el uso de IA** en todas las fases; hay que poder explicar y defender lo entregado.
+
+El resumen **no** cubre `typedef`, `enum`, `sscanf`, `gets`, `remove`, `rename` ni los modos
+`r+`/`a+`, pero `main.c` ya usa `typedef`, `sscanf` y `gets`. No "corregirlos" por el material;
+sí evitar `remove`/`rename`/`r+` y preguntar antes de introducir `enum`.
+
+## Programas (cada `.c` tiene su propio `main`)
+
+- `main.c` — programa principal: Empleados / Nóminas / Estaciones / Cargos.
+- `cargosArchivos.c` — ejercicio suelto de Cargos; sus comentarios mapean cada función con `main.c`.
+  Guarda **binario** (`fwrite`/`fread`), distinto del texto separado por `;` de `main.c`.
+
+## Compilar y verificar
+
+- El target de CMake es una **librería estática a propósito** (`add_library`) para que convivan varios
+  `main()`. Por eso `cmake --build` **no** detecta `undefined reference`.
+- Verificar de verdad = compilar el archivo solo, con el gcc de CLion (no está en PATH):
+  `D:\Scoop\apps\clion\current\IDE\bin\mingw\bin\gcc.exe -std=c11 -Wall -Wextra main.c -o main.exe`
+- `cmake` tampoco está en PATH:
+  `D:\Scoop\apps\clion\current\IDE\plugins\cmake\bin\cmake\win\x64\bin\cmake.exe --build cmake-build-debug`
+- Los `.c` nuevos se detectan solos (GLOB `CONFIGURE_DEPENDS`). No hay tests: se compila y se prueba a mano.
+
+## Ejecutar
+
+- Run configurations `main.c` y `cargosArchivos.c`: working directory = raíz y terminal emulada.
+- Los datos se abren con ruta relativa; si cambia el working directory, el programa "pierde" los registros.
+
+## Datos en disco (`main.c`, texto separado por `;`)
+
+| Archivo | Contenido por línea |
+|---|---|
+| `cargos.dat` | `codigo;nombre;sueldo` (`%.2f`) |
+| `estaciones.dat` | `codigo;nombre` |
+| `nominas.dat` | `codigo;estacion;empleado;` + 10 montos (`%.2f`) |
+| `empleados.dat` | `codigo;nombre;cedula;telefono;email;direccion;dd/mm/aaaa;estacion;cargo;tipoCuenta;cuenta` |
+| `*.cont` | un entero, sin salto de línea |
+
+- Escritura con `fprintf`; lectura con `fgets` + `sscanf` comprobando el número de campos.
+- `guardarEmpleado` escribe **sin `\n`** (bug): los empleados quedan concatenados en una línea.
+
+## Consola (Windows/MinGW)
+
+- `system("cls")`, `system("pause")`, `fflush(stdin)` y `gets` son intencionales (código de clase).
+- `subMenu(char *)` **solo dibuja** el menú: cada submenú ejecuta **una** operación y vuelve al
+  principal. No hay ciclo; no asumir que repite.
+- Revisar el retorno de `scanf`: si falla deja el carácter y produce el bucle de "opción válida".
+  `menu()` ya lo controla; los submenús no.
+- No probar los `.exe` con entrada por pipe: `fflush(stdin)` la descarta y el resultado miente.
+
+## Convenciones
+
+- `punteroX` para punteros (`->`); `x`/`cargo` para valores (`.`). No mezclar.
+- Nivel de clase: nada de `fseek` (aunque aparezca en el resumen), `argv[0]`, `_chdir`, `direct.h`,
+  `_fullpath` ni rutas armadas.
+- Para modificar un registro se reescribe el archivo completo; `modificarEstaciones` es el ejemplo.
+- `.gitignore` ignora `*.md`, `*.txt`, `*.dat`, `*.cont`, `*.exe`, `.idea/`, `cmake-build-*/` y `Notas/`.
+  Para versionar este archivo: `git add -f AGENTS.md`.
+
+## Estado y pendientes verificados
+
+- Implementado: empleados (agregar), nóminas (agregar/consultar/modificar/eliminar), estaciones
+  (agregar/consultar/modificar) y cargos (agregar/consultar).
+- Marcadores: Consultar/Modificar/Eliminar de Empleados, Eliminar de Estaciones y Modificar/Eliminar
+  de Cargos. `eliminarEstaciones`/`eliminarCargos` existen pero no tocan el archivo ni se llaman.
+- `empleados()` **no** llama a `leerEmpleadoContador()` → los códigos vuelven a 1 en cada ejecución.
+- `consultarNominas` lee la fecha con `;` pero el archivo la guarda con `/` → nombre/cédula/cuenta
+  salen `N/A`/`0`.
+- `dia`, `mes`, `año` en `agregarNominas` nunca se llenan → antigüedad, vacaciones y regalía mal.
+- Falta lo que exige el mandato: período de pago, matriz, `enum` y `union` (el arreglo de structs
+  ya se usa en `modificarEstaciones`).
