@@ -17,6 +17,7 @@
 #define NOMINA_CONTADOR "nominas.cont"
 
 #define TAM 60
+#define LIM 100
 
 // Estructuras
 typedef struct Cargos {
@@ -100,6 +101,7 @@ int guardarEstaciones(Estaciones estacion);
 void consultarEstaciones();
 int leerEstacionContador();
 void guardarEstacionContador(int contador);
+void modificarEstaciones();
 
 // Funciones de Cargos
 void cargos(Cargos *punteroCargo);
@@ -757,11 +759,10 @@ void estaciones(Estaciones *punteroEstacion) {
             break;
         case 2:
             consultarEstaciones();
+            system("pause");
             break;
         case 3:
-            system("cls");
-            printf("Modificar\n");
-            system("pause");
+            modificarEstaciones();
             break;
         case 4:
             system("cls");
@@ -816,7 +817,6 @@ void consultarEstaciones() {
         }
         fclose(f);
     }
-    system("pause");
 }
 
 int leerEstacionContador() {
@@ -837,6 +837,70 @@ void guardarEstacionContador(int contador) {
         fprintf(f, "%d", contador);
         fclose(f);
     }
+}
+
+void modificarEstaciones() {
+    system("cls");
+
+    FILE *f = fopen(ESTACION_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("No hay estaciones registradas\n");
+        system("pause");
+        return;
+    }
+
+    Estaciones lista[LIM];
+    int total = 0;
+    char linea[256];
+
+    while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
+        if (sscanf(linea, "%d;%59[^\n]", &lista[total].codigo, lista[total].nombre) == 2)
+            total++;
+    }
+    fclose(f);
+
+    int codigo, i, posicion = -1;
+
+    consultarEstaciones();
+    printf("\nCodigo de la estacion a modificar: ");
+    scanf("%d", &codigo);
+
+    for (i = 0; i < total; i++) {
+        if (lista[i].codigo == codigo) {
+            posicion = i;
+            break;
+        }
+    }
+
+    if (posicion == -1) {
+        printf("Estacion no encontrada\n");
+        system("pause");
+        return;
+    }
+
+    printf("Nombre actual: %s\n", lista[posicion].nombre);
+    printf("Nuevo nombre: ");
+    fflush(stdin);
+    fgets(lista[posicion].nombre, TAM, stdin);
+
+    int largo = strlen(lista[posicion].nombre);
+    if (largo > 0 && lista[posicion].nombre[largo - 1] == '\n')
+        lista[posicion].nombre[largo - 1] = '\0';
+
+    f = fopen(ESTACION_ARCHIVO, "w");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+        return;
+    }
+
+    for (i = 0; i < total; i++) {
+        fprintf(f, "%d;%s\n", lista[i].codigo, lista[i].nombre);
+    }
+    fclose(f);
+
+    printf("Estacion modificada correctamente\n");
+    system("pause");
 }
 
 void eliminarEstaciones(Estaciones *punteroEstacion) {
