@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct Cargos {
     int codigo;
@@ -14,6 +15,7 @@ void estaciones();
 void cargos(Cargos *);
 void agregarCargos(Cargos *);
 void consultarCargos(Cargos);
+void eliminarCargos(Cargos *c);
 
 int main() {
     int opcion;
@@ -225,5 +227,24 @@ void consultarCargos(Cargos c) {
     printf("%d\n", c.codigo);
     printf("%s\n", c.nombre);
     printf("%2.f\n", c.sueldoBase);
+    system("pause");
+}
+
+void eliminarCargos(Cargos *c) {
+    system("cls");
+
+    if (c->codigo == 0) {
+        printf("No hay nada que eliminar");
+    }else {
+        char confirmar;
+        printf("\tDesea eliminar ?\n");
+
+        if (confirmar == 'si' || confirmar == 'Si') {
+            c->codigo = 0;
+            strcpy(c->nombre, "Sin registro");
+            c->sueldoBase = 0;
+            printf("\tEliminado correctamente\n");
+        }
+    }
     system("pause");
 }
