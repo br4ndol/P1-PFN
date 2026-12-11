@@ -41,6 +41,9 @@ typedef struct Empleados {
     char email[30];
     char direccion[TAM];
     FechaEntrada fechaEntrada;
+    int cargo;
+    char tipoCuentaBancaria[16];
+    int cuentaBancaria;
 } Empleados;
 
 // Variables Globales
