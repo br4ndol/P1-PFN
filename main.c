@@ -372,7 +372,7 @@ void consultarCargos() {
         while (fgets(linea, sizeof(linea), f) != NULL) {
             if (sscanf(linea, "%d;%59[^;];%f",
                        &c.codigo, c.nombre, &c.sueldoBase) == 3)
-                printf("%d\t%s\t%f\n", c.codigo, c.nombre, c.sueldoBase);
+                printf("Codigo: %d\tNombre: %s\tSueldo base: %.2f\n", c.codigo, c.nombre, c.sueldoBase);
         }
         fclose(f);
     }
