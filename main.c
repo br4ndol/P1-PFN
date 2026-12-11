@@ -74,7 +74,15 @@ int contadorNominas = 0;
 
 // Funciones
 int menu();
-void nominas();
+//Funciones de Nomina
+void nominas(Nominas *punteroNomina);
+void agregarNominas(Nominas *punteroNomina);
+int guardarNominas(Nominas nomina);
+void consultarNominas();
+void modificarNominas();
+void eliminarNominas();
+int leerNominaContador();
+void guardarNominaContador(int contador);
 
 //Funciones de Empleados
 void empleados();
@@ -105,7 +113,7 @@ int main() {
     Cargos c = {0, "", 0.0};
     Estaciones e = {0, ""};
     Empleados emp = {0, "", "", "", "", "", 0, 0, 0, 0,0, "", 0};
-
+    Nominas n = {0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0};
     do {
         opcion = menu();
         switch (opcion) {
@@ -113,7 +121,7 @@ int main() {
                 empleados();
                 break;
             case 2:
-                nominas();
+                nominas(&n);
                 break;
             case 3:
                 estaciones(&e);
