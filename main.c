@@ -93,6 +93,7 @@ void agregarEmpleado(Empleados *punteroEmpleado);
 int guardarEmpleado(Empleados empleado);
 int leerEmpleadoContador();
 void guardarEmpleadoContador(int contador);
+void consultarEmpleados();
 
 // Funciones de Estaciones
 void estaciones(Estaciones *punteroEstacion);
@@ -326,6 +327,8 @@ void guardarEmpleadoContador(int contador) {
         fclose(f);
     }
 }
+
+void consultarEmpleados();
 
 //######################################################################################################################
 //###########################################        Nominas         ###################################################
