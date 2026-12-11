@@ -85,8 +85,9 @@ int leerNominaContador();
 void guardarNominaContador(int contador);
 
 //Funciones de Empleados
-void empleados();
+void empleados(Empleados *punteroEmpleado);
 void agregarEmpleados(Empleados *punteroEmpleados);
+int guardarEmpleado(Empleados empleado);
 int leerEmpleadoContador();
 void guardarEmpleadoContador(int contador);
 
@@ -118,7 +119,7 @@ int main() {
         opcion = menu();
         switch (opcion) {
             case 1:
-                empleados();
+                empleados(&emp);
                 break;
             case 2:
                 nominas(&n);
@@ -157,7 +158,7 @@ int menu() {
     return opcion;
 }
 
-void empleados() {
+void empleados(Empleados *punteroEmpleado) {
     system("cls");
     int opcion = 0;
     printf("\tEMPLEADOS\n\n");
@@ -170,8 +171,14 @@ void empleados() {
 
     switch (opcion) {
         case 1:
-            system("cls");
-            printf("Agregar\n");
+            agregarEmpleados(punteroEmpleado);
+            if (guardarEmpleado(*punteroEmpleado)) {
+                contadorEmpleados++;
+                guardarEmpleadoContador(contadorEmpleados);
+                printf("Producto registrado correctamente\n");
+            }
+            else
+                printf("No se pudo guardar el producto\n");
             system("pause");
             break;
         case 2:
@@ -247,6 +254,22 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     printf("Cuenta Bancaria: ");
     scanf("%d", &punteroEmpleado->cuentaBancaria);
     fflush(stdin);
+}
+
+int guardarEmpleado(Empleados empleado) {
+    int guardado = 0;
+    FILE *f = fopen(EMPLEADOS_ARCHIVO, "a");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+    }
+    else {
+        if (fprintf(f, "%d;%s;%s;%s;%s;%s;%d;%d;%d;%d;%d;%s;%d", empleado.codigo, empleado.nombre, empleado.cedula, empleado.telefono, empleado.email, empleado.direccion, empleado.fechaEntrada.dia, empleado.fechaEntrada.mes, empleado.fechaEntrada.ano, empleado.estacion, empleado.cargo, empleado.tipoCuentaBancaria, empleado.cuentaBancaria) > 0)
+            guardado = 1;
+        if (fclose(f) != 0)
+            guardado = 0;
+    }
+    return guardado;
 }
 
 int leerEmpleadoContador() {
