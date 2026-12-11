@@ -33,8 +33,6 @@ void empleados();
 void nominas();
 
 // Funciones de Estaciones
-
-//Funciones de Estaciones
 void estaciones(Estaciones *punteroEstacion);
 void agregarEstaciones(Estaciones *punteroEstacion);
 int guardarEstaciones(Estaciones estacion);
@@ -194,9 +192,10 @@ void estaciones(Estaciones *punteroEstacion) {
             if (guardarEstaciones(*punteroEstacion)) {
                 contadorEstaciones++;
                 guardarEstacionContador(contadorEstaciones);
-                printf("\nEstacion agregada correctamente\n");
-            }else
-                printf("Nose pudo registrar");
+                printf("Estacion registrada correctamente\n");
+            }
+            else
+                printf("No se pudo guardar la estacion\n");
             system("pause");
             break;
         case 2:
@@ -229,14 +228,15 @@ void agregarEstaciones(Estaciones *punteroEstacion) {
 }
 
 int guardarEstaciones(Estaciones estacion) {
-   int guardado = 0;
+    int guardado = 0;
     FILE *f = fopen(ESTACION_ARCHIVO, "a");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
-    }else {
-        if (fprintf(f,"%d;%s\n", estacion.codigo, estacion.nombre) > 0);
-        guardado = 1;
+    }
+    else {
+        if (fprintf(f, "%d;%s\n", estacion.codigo, estacion.nombre) > 0)
+            guardado = 1;
         if (fclose(f) != 0)
             guardado = 0;
     }
@@ -250,10 +250,11 @@ void consultarEstaciones() {
     FILE *f = fopen(ESTACION_ARCHIVO, "r");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
-    }else {
+    }
+    else {
         while (fgets(linea, sizeof(linea), f) != NULL) {
-            if (sscanf(linea, "%d;59[^\n]",
-                &e.codigo, e.nombre) == 2 )
+            if (sscanf(linea, "%d;%59[^\n]",
+                       &e.codigo, e.nombre) == 2)
                 printf("Codigo: %d\tNombre: %s\n", e.codigo, e.nombre);
         }
         fclose(f);
@@ -261,30 +262,24 @@ void consultarEstaciones() {
     system("pause");
 }
 
-void modificarEstaciones(Estaciones e[]) {
-    system("cls");
-    int codigoBuscar;
-    printf("Codigo de la estacion a modificar: \n");
-    scanf("%d", &codigoBuscar);
-
-    for (int i = 0; i < 50; i++) {
-        if (e[i].codigo == codigoBuscar && codigoBuscar != 0) {
-            char confirmar;
-            printf("Codigo: %d\n", e[i].codigo);
-            printf("Nombre: %s\n", e[i].nombre);
-            printf("Seguro que desea modificar? \n");
-            fflush(stdin);
-            scanf("%c", &confirmar);
-
-            if (confirmar == 'si' || confirmar == 'Si') {
-                printf("Nuevo nombre de la estacion\n");
-                fflush(stdin);
-                fgets(e[i].nombre, 50, stdin);
-            }
-            break;
-        }
+int leerEstacionContador() {
+    int contador = 0;
+    FILE *f = fopen(ESTACION_CONTADOR, "r");
+    if (f != NULL) {
+        fscanf(f, "%d", &contador);
+        fclose(f);
     }
-    system("pause");
+    return contador;
+}
+
+void guardarEstacionContador(int contador) {
+    FILE *f = fopen(ESTACION_CONTADOR, "w");
+    if (f == NULL)
+        printf("Error al abrir el archivo del contador\n");
+    else {
+        fprintf(f, "%d", contador);
+        fclose(f);
+    }
 }
 
 void eliminarEstaciones(Estaciones e[]) {
