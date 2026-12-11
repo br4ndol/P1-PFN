@@ -74,6 +74,7 @@ int contadorNominas = 0;
 
 // Funciones
 int menu();
+
 //Funciones de Nomina
 void nominas(Nominas *punteroNomina);
 void agregarNominas(Nominas *punteroNomina);
@@ -145,12 +146,25 @@ int main() {
 int menu() {
     system("cls");
     int opcion = 0;
-    printf("\tMENU\n\n");
-    printf("1. Empleados\n");
-    printf("2. Nominas\n");
-    printf("3. Estacion\n");
-    printf("4. Cargos\n");
-    printf("5. Salir\n");
+    printf("   _____ _____ _____ _____ _____           \n");
+    printf("  |   __| __  |  |  |  _  |     |          \n");
+    printf("  |  |  |    -|  |  |   __|  |  |          \n");
+    printf("  |_____|__|__|_____|__|  |_____|          \n");
+    printf(" _____ _____ _____ _____ _____ _____ _____ \n");
+    printf("|  _  | __  |     |   __|   | |     |     |\n");
+    printf("|     |    -|   --|   __| | | |-   -|  |  |\n");
+    printf("|__|__|__|__|_____|_____|_|___|_____|_____|\n\n");
+    printf("|#########################################|\n");
+    printf("|############ MENU PRINCIPAL #############|\n");
+    printf("|#########################################|\n");
+    printf("|\t\t\t\t\t  |\n");
+    printf("|\t\t1. Empleados\t\t  |\n");
+    printf("|\t\t2. Nominas\t\t  |\n");
+    printf("|\t\t3. Estacion\t\t  |\n");
+    printf("|\t\t4. Cargos\t\t  |\n");
+    printf("|\t\t5. Salir\t\t  |\n");
+    printf("|-----------------------------------------|\n");
+    printf("| Eliga una opcion: ");
     if (scanf("%d", &opcion) != 1) {
         fflush(stdin);
         opcion = 0;
