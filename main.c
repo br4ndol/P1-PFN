@@ -675,54 +675,85 @@ void modificarNominas() {
 
 void eliminarNominas() {
     system("cls");
+
     FILE *fn = fopen(NOMINA_ARCHIVO, "r");
     if (fn == NULL) {
-        printf("No hay nominas registradas.\n");
+        printf("No hay nominas registradas\n");
         system("pause");
         return;
     }
 
-    FILE *temp = fopen("temp_nominas.dat", "w");
-    int buscarEmpleado, eliminado = 0;
+    Nominas lista[LIM];
+    int total = 0;
     char linea[512];
-    Nominas n;
 
-    printf("Ingrese el codigo del empleado cuya nomina desea eliminar: ");
-    scanf("%d", &buscarEmpleado);
-
-    while (fgets(linea, sizeof(linea), fn) != NULL) {
+    while (total < LIM && fgets(linea, sizeof(linea), fn) != NULL) {
         if (sscanf(linea, "%d;%d;%d;%f;%f;%f;%f;%f;%f;%f;%f;%f;%f",
-                   &n.codigo, &n.codigoEstacion, &n.codigoEmpleado, &n.sueldoQuincena,
-                   &n.incentivo, &n.comision, &n.vacaciones, &n.regalia, &n.totalIngreso,
-                   &n.descAFP, &n.otroDesc, &n.totalDeducciones, &n.sueldoNeto) == 13) {
-            if (n.codigoEmpleado == buscarEmpleado && !eliminado) {
-                char confirmar;
-                printf("Nomina encontrada (Neto: %.2f). Desea eliminar? (s/n): ", n.sueldoNeto);
-                fflush(stdin);
-                scanf("%c", &confirmar);
-                if (confirmar == 's' || confirmar == 'S') {
-                    eliminado = 1;
-                    printf("\nNomina eliminada correctamente.\n");
-                    continue;
-                }
-            }
-            fprintf(temp, "%d;%d;%d;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
-                    n.codigo, n.codigoEstacion, n.codigoEmpleado, n.sueldoQuincena,
-                    n.incentivo, n.comision, n.vacaciones, n.regalia, n.totalIngreso,
-                    n.descAFP, n.otroDesc, n.totalDeducciones, n.sueldoNeto);
+                   &lista[total].codigo, &lista[total].codigoEstacion, &lista[total].codigoEmpleado,
+                   &lista[total].sueldoQuincena, &lista[total].incentivo, &lista[total].comision,
+                   &lista[total].vacaciones, &lista[total].regalia, &lista[total].totalIngreso,
+                   &lista[total].descAFP, &lista[total].otroDesc, &lista[total].totalDeducciones,
+                   &lista[total].sueldoNeto) == 13) {
+            total++;
+        }
+    }
+    fclose(fn);
+
+    int codigo, i, posicion = -1;
+
+    for (i = 0; i < total; i++) {
+        printf("Cod. Nomina: %02d - Empleado: %d - Estacion: %d - Neto: %.2f\n",
+               lista[i].codigo, lista[i].codigoEmpleado, lista[i].codigoEstacion, lista[i].sueldoNeto);
+    }
+
+    printf("\nCodigo de la nomina a eliminar: ");
+    scanf("%d", &codigo);
+
+    for (i = 0; i < total; i++) {
+        if (lista[i].codigo == codigo) {
+            posicion = i;
+            break;
         }
     }
 
-    fclose(fn);
-    fclose(temp);
-
-    if (eliminado) {
-        remove(NOMINA_ARCHIVO);
-        rename("temp_nominas.dat", NOMINA_ARCHIVO);
-    } else {
-        remove("temp_nominas.dat");
-        printf("No se elimino ningun registro.\n");
+    if (posicion == -1) {
+        printf("Nomina no encontrada\n");
+        system("pause");
+        return;
     }
+
+    char confirmar;
+    printf("Nomina #%d (Empleado: %d, Neto: %.2f). Desea eliminar? (s/n): ",
+           lista[posicion].codigo, lista[posicion].codigoEmpleado, lista[posicion].sueldoNeto);
+    fflush(stdin);
+    scanf("%c", &confirmar);
+
+    if (confirmar != 's' && confirmar != 'S') {
+        printf("No se elimino nada\n");
+        system("pause");
+        return;
+    }
+
+    fn = fopen(NOMINA_ARCHIVO, "w");
+    if (fn == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+        return;
+    }
+
+    for (i = 0; i < total; i++) {
+        if (i != posicion) {
+            fprintf(fn, "%d;%d;%d;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
+                    lista[i].codigo, lista[i].codigoEstacion, lista[i].codigoEmpleado,
+                    lista[i].sueldoQuincena, lista[i].incentivo, lista[i].comision,
+                    lista[i].vacaciones, lista[i].regalia, lista[i].totalIngreso,
+                    lista[i].descAFP, lista[i].otroDesc, lista[i].totalDeducciones,
+                    lista[i].sueldoNeto);
+        }
+    }
+    fclose(fn);
+
+    printf("Nomina eliminada correctamente\n");
     system("pause");
 }
 
