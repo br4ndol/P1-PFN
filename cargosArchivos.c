@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define ARCHIVO "cargos.txt"
-#define CONTADOR "contador.txt"
+#define CARGO_ARCHIVO "cargos.txt"
+#define CARGO_CONTADOR "c_contador.txt"
 
 typedef struct Cargos {
     int codigo;
@@ -15,25 +15,25 @@ int contadorCargos = 0;
 
 //Funciones
 void titulo(char *nombre);
-void leer(Cargos *);
-int guardar(Cargos);
-void lista();
-int leerContador();
-void guardarContador(int);
+void leerCargos(Cargos *);
+int guardarCargos(Cargos);
+void listaCargos();
+int leerCargoContador();
+void guardarCargoContador(int);
 
 int main() {
     Cargos c = {0, "", 0.0};
 
-    contadorCargos = leerContador();
+    contadorCargos = leerCargoContador();
 
-    leer(&c);
+    leerCargos(&c);
 
 
-    if (guardar(c)) {
+    if (guardarCargos(c)) {
         contadorCargos++;
-        guardarContador(contadorCargos);
+        guardarCargoContador(contadorCargos);
         printf("Producto registrado correctamente\n");
-        lista();
+        listaCargos();
     }
     else
         printf("No se pudo guardar el producto\n");
@@ -50,7 +50,7 @@ void titulo(char *nombre) {
 }
 
 
-void leer(Cargos *c) {
+void leerCargos(Cargos *c) {
     system("cls");
     titulo("NUEVO");
     printf("Codigo: %d\n", contadorCargos + 1);
@@ -64,9 +64,9 @@ void leer(Cargos *c) {
     scanf("%f", &c->sueldoBase);
 }
 
-int guardar(Cargos c) {
+int guardarCargos(Cargos c) {
     int guardado = 0;
-    FILE *f = fopen(ARCHIVO, "a+b");
+    FILE *f = fopen(CARGO_ARCHIVO, "a+b");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
@@ -80,9 +80,9 @@ int guardar(Cargos c) {
     return guardado;
 }
 
-void lista () {
+void listaCargos () {
     Cargos c;
-    FILE *f = fopen(ARCHIVO, "r+b");
+    FILE *f = fopen(CARGO_ARCHIVO, "r+b");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
         system("pause");
@@ -97,9 +97,9 @@ void lista () {
     }
 }
 
-int leerContador() {
+int leerCargoContador() {
     int contador = 0;
-    FILE *f = fopen(CONTADOR, "r");
+    FILE *f = fopen(CARGO_CONTADOR, "r");
     if (f != NULL) {
         fscanf(f, "%d", &contador);
         fclose(f);
@@ -107,8 +107,8 @@ int leerContador() {
     return contador;
 }
 
-void guardarContador(int contador) {
-    FILE *f = fopen(CONTADOR, "w");
+void guardarCargoContador(int contador) {
+    FILE *f = fopen(CARGO_CONTADOR, "w");
     if (f == NULL)
         printf("Error al abrir el archivo del contador\n");
     else {
