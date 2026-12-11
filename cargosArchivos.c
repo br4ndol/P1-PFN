@@ -15,9 +15,9 @@ int contadorCargos = 0;
 
 //Funciones
 void titulo(char *nombre);
-void leerCargos(Cargos *);
+void leerCargos(Cargos *); // = void agregarCargos(Cargos *); de main
 int guardarCargos(Cargos);
-void listaCargos();
+void listaCargos(); // = void consultarCargos(Cargos); de main
 int leerCargoContador();
 void guardarCargoContador(int);
 
