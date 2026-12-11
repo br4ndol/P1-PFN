@@ -231,6 +231,22 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     printf("Fecha - Año: ");
     scanf("%d", &punteroEmpleado->fechaEntrada.ano);
     fflush(stdin);
+
+    printf("Estacion (Codigo): ");
+    scanf("%d", &punteroEmpleado->estacion);
+    fflush(stdin);
+
+    printf("Cargo (Codigo): ");
+    scanf("%d", &punteroEmpleado->cargo);
+    fflush(stdin);
+
+    printf("Tipo de Cuenta Bancaria: ");
+    fflush(stdin);
+    gets(punteroEmpleado->tipoCuentaBancaria);
+
+    printf("Cuenta Bancaria: ");
+    scanf("%d", &punteroEmpleado->cuentaBancaria);
+    fflush(stdin);
 }
 
 int leerEmpleadoContador() {
