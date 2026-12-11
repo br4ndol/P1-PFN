@@ -46,6 +46,7 @@ int main() {
     int opcion;
 
     Cargos c = {0, "", 0.0};
+    Estaciones e = {0, ""};
 
     do {
         opcion = menu();
@@ -57,7 +58,7 @@ int main() {
                 nominas();
                 break;
             case 3:
-                estaciones();
+                estaciones(&e);
                 break;
             case 4:
                 cargos(&c);
@@ -216,6 +217,68 @@ void agregarEstaciones(Estaciones e[]) {
     printf("Nombre de la estacion: ");
     fflush(stdin);
     fgets(e[posicion].nombre, 50, stdin);
+}
+
+void consultarEstaciones(Estaciones e[]) {
+    system("cls");
+    for (int i = 0; i < 50; i++) {
+        if (e[i].codigo != 0) {
+            printf("Codigo: %d\n", e[i].codigo);
+            printf("Nombre: %s\n", e[i].nombre);
+        }
+    }
+    system("pause");
+}
+
+void modificarEstaciones(Estaciones e[]) {
+    system("cls");
+    int codigoBuscar;
+    printf("Codigo de la estacion a modificar: \n");
+    scanf("%d", &codigoBuscar);
+
+    for (int i = 0; i < 50; i++) {
+        if (e[i].codigo == codigoBuscar && codigoBuscar != 0) {
+            char confirmar;
+            printf("Codigo: %d\n", e[i].codigo);
+            printf("Nombre: %s\n", e[i].nombre);
+            printf("Seguro que desea modificar? \n");
+            fflush(stdin);
+            scanf("%c", &confirmar);
+
+            if (confirmar == 'si' || confirmar == 'Si') {
+                printf("Nuevo nombre de la estacion\n");
+                fflush(stdin);
+                fgets(e[i].nombre, 50, stdin);
+            }
+            break;
+        }
+    }
+    system("pause");
+}
+
+void eliminarEstaciones(Estaciones e[]) {
+    system("cls");
+    int codigoBuscar;
+    printf("Codigo de la estacion a eliminar: \n");
+    scanf("%d", &codigoBuscar);
+
+    for (int i = 0; i < 50; i++) {
+        if (e[i].codigo == codigoBuscar && codigoBuscar != 0) {
+            char confirmar;
+            printf("Codigo: %d\n", e[i].codigo);
+            printf("Nombre: %s\n", e[i].nombre);
+            printf("Seguro que desea eliminar? \n");
+            fflush(stdin);
+            scanf("%c", &confirmar);
+
+            if (confirmar == 'si' || confirmar == 'Si') {
+                e[i].codigo = 0;
+                strcpy(e[i].nombre, "");
+            }
+            break;
+        }
+    }
+    system("pause");
 }
 
 void cargos(Cargos *punteroCargo) {
