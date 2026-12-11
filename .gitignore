@@ -15,6 +15,7 @@
 *.dat
 *.txt
 *.md
+Notas/
 
 # --- Depuración / símbolos ---
 *.pdb
