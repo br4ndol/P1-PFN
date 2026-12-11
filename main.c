@@ -6,6 +6,9 @@
 // Constantes
 #define CARGO_ARCHIVO "cargos.dat"
 #define CARGO_CONTADOR "c_contador.dat"
+
+#define ESTACION_ARCHIVO "estaciones.dat"
+#define ESTACION_CONTADOR "e_contador.dat"
 #define TAM 60
 
 // Estructuras
@@ -17,11 +20,12 @@ typedef struct Cargos {
 
 typedef struct Estaciones {
     int codigo;
-    char nombre[50];
+    char nombre[TAM];
 } Estaciones;
 
 // Variables Globales
 int contadorCargos = 0;
+int contadorEstaciones = 0;
 
 // Funciones
 int menu();
@@ -29,11 +33,14 @@ void empleados();
 void nominas();
 
 // Funciones de Estaciones
-void estaciones(Estaciones []);
-void agregarEstaciones(Estaciones []);
-void consultarEstaciones(Estaciones []);
-void modificarEstaciones(Estaciones []);
-void eliminarEstaciones(Estaciones []);
+
+//Funciones de Estaciones
+void estaciones(Estaciones *punteroEstacion);
+void agregarEstaciones(Estaciones *punteroEstacion);
+int guardarEstaciones(Estaciones estacion);
+void consultarEstaciones();
+int leerEstacionContador();
+void guardarEstacionContador(int contador);
 
 // Funciones de Cargos
 void cargos(Cargos *punteroCargo);
@@ -167,7 +174,10 @@ void nominas() {
     }
 }
 
-void estaciones(Estaciones e[]) {
+void estaciones(Estaciones *punteroEstacion) {
+
+    contadorEstaciones = leerEstacionContador();
+
     system("cls");
     int opcion = 0;
     printf("\tESTACIONES\n\n");
@@ -180,14 +190,17 @@ void estaciones(Estaciones e[]) {
 
     switch (opcion) {
         case 1:
-            system("cls");
-            printf("Agregar\n");
+            agregarEstaciones(punteroEstacion);
+            if (guardarEstaciones(*punteroEstacion)) {
+                contadorEstaciones++;
+                guardarEstacionContador(contadorEstaciones);
+                printf("\nEstacion agregada correctamente\n");
+            }else
+                printf("Nose pudo registrar");
             system("pause");
             break;
         case 2:
-            system("cls");
-            printf("Consultar\n");
-            system("pause");
+            consultarEstaciones();
             break;
         case 3:
             system("cls");
@@ -204,33 +217,46 @@ void estaciones(Estaciones e[]) {
     }
 }
 
-void agregarEstaciones(Estaciones e[]) {
+void agregarEstaciones(Estaciones *punteroEstacion) {
     system("cls");
-    int posicion = -1;
-    int codigoA = 1;
 
-    for (int i = 0; i < 50; i++) {
-        if (e[i].codigo >= codigoA) {
-            codigoA = e[i].codigo + 1;
-        }
-        if (e[i].codigo == 0 && posicion == -1) {
-           posicion = i;
-        }
-    }
-    printf("Codigo: %d\n", e[posicion].codigo);
+    printf("Codigo: %d\n", contadorEstaciones + 1);
+    punteroEstacion->codigo = contadorEstaciones + 1;
 
-    printf("Nombre de la estacion: ");
+    printf("Nombre: ");
     fflush(stdin);
-    fgets(e[posicion].nombre, 50, stdin);
+    gets(punteroEstacion->nombre);
 }
 
-void consultarEstaciones(Estaciones e[]) {
+int guardarEstaciones(Estaciones estacion) {
+   int guardado = 0;
+    FILE *f = fopen(ESTACION_ARCHIVO, "a");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+    }else {
+        if (fprintf(f,"%d;%s\n", estacion.codigo, estacion.nombre) > 0);
+        guardado = 1;
+        if (fclose(f) != 0)
+            guardado = 0;
+    }
+    return guardado;
+}
+
+void consultarEstaciones() {
     system("cls");
-    for (int i = 0; i < 50; i++) {
-        if (e[i].codigo != 0) {
-            printf("Codigo: %d\n", e[i].codigo);
-            printf("Nombre: %s\n", e[i].nombre);
+    Estaciones e;
+    char linea[256];
+    FILE *f = fopen(ESTACION_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+    }else {
+        while (fgets(linea, sizeof(linea), f) != NULL) {
+            if (sscanf(linea, "%d;59[^\n]",
+                &e.codigo, e.nombre) == 2 )
+                printf("Codigo: %d\tNombre: %s\n", e.codigo, e.nombre);
         }
+        fclose(f);
     }
     system("pause");
 }
