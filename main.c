@@ -86,7 +86,7 @@ void guardarNominaContador(int contador);
 
 //Funciones de Empleados
 void empleados(Empleados *punteroEmpleado);
-void agregarEmpleados(Empleados *punteroEmpleados);
+void agregarEmpleado(Empleados *punteroEmpleado);
 int guardarEmpleado(Empleados empleado);
 int leerEmpleadoContador();
 void guardarEmpleadoContador(int contador);
@@ -171,7 +171,7 @@ void empleados(Empleados *punteroEmpleado) {
 
     switch (opcion) {
         case 1:
-            agregarEmpleados(punteroEmpleado);
+            agregarEmpleado(punteroEmpleado);
             if (guardarEmpleado(*punteroEmpleado)) {
                 contadorEmpleados++;
                 guardarEmpleadoContador(contadorEmpleados);
@@ -450,6 +450,7 @@ void agregarNominas(Nominas *punteroNomina) {
         punteroNomina->vacaciones = 0.0;
     }
 
+    // 2. Calculo automatico de Regalia Pascual (si el mes de nomina es 12)
     if (mes == 12) {
         int mesesTrabajados = (emp.fechaEntrada.ano < año) ? 12 : (12 - emp.fechaEntrada.mes + 1);
         if (mesesTrabajados < 1) mesesTrabajados = 1;
@@ -826,16 +827,19 @@ void eliminarEstaciones(Estaciones *punteroEstacion) {
 
     if (punteroEstacion->codigo == 0) {
         printf("No hay nada que eliminar\n");
-    } else {
-        char confirmar[5];
-        printf("\nDesea eliminar? (si/no): ");
+    }else {
+        char confirmar;
+        printf("\nDesea eliminar ? (s/n): ");
         fflush(stdin);
-        scanf("%4s", confirmar);
+        scanf("%c", &confirmar);
 
-        if (strcmp(confirmar, "si") == 0 || strcmp(confirmar, "Si") == 0 ) {
+        // 'si' no es un caracter valido: las comillas simples son para UN solo
+        // caracter. Ademas faltaba leer el valor con scanf, asi que la condicion
+        // nunca se cumplia. Se compara con 's' o 'S'.
+        if (confirmar == 's' || confirmar == 'S') {
             punteroEstacion->codigo = 0;
             strcpy(punteroEstacion->nombre, "Sin registro");
-            printf("\nEliminado correctamente\n");
+           printf("\nEliminado correctamente\n");
         }
     }
     system("pause");
@@ -960,14 +964,16 @@ void eliminarCargos(Cargos *punteroCargo) {
     system("cls");
 
     if (punteroCargo->codigo == 0) {
-        printf("No hay nada que eliminar\n");
-    } else {
-        char confirmar[5];
-        printf("\tDesea eliminar ? (si/no): ");
+        printf("No hay nada que eliminar");
+    }else {
+        char confirmar;
+        printf("\tDesea eliminar ? (s/n): ");
         fflush(stdin);
-        scanf("%4s", confirmar);
+        scanf("%c", &confirmar);
 
-        if (strcmp(confirmar, "si") == 0 || strcmp(confirmar, "Si") == 0 ) {
+        // Mismo caso que en eliminarEstaciones: 'si' no es un caracter y faltaba
+        // el scanf, por eso nunca eliminaba nada.
+        if (confirmar == 's' || confirmar == 'S') {
             punteroCargo->codigo = 0;
             strcpy(punteroCargo->nombre, "Sin registro");
             punteroCargo->sueldoBase = 0;
