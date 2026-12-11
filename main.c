@@ -282,26 +282,19 @@ void guardarEstacionContador(int contador) {
     }
 }
 
-void eliminarEstaciones(Estaciones e[]) {
+void eliminarEstaciones(Estaciones *punteroEstacion) {
     system("cls");
-    int codigoBuscar;
-    printf("Codigo de la estacion a eliminar: \n");
-    scanf("%d", &codigoBuscar);
 
-    for (int i = 0; i < 50; i++) {
-        if (e[i].codigo == codigoBuscar && codigoBuscar != 0) {
-            char confirmar;
-            printf("Codigo: %d\n", e[i].codigo);
-            printf("Nombre: %s\n", e[i].nombre);
-            printf("Seguro que desea eliminar? \n");
-            fflush(stdin);
-            scanf("%c", &confirmar);
+    if (punteroEstacion->codigo == 0) {
+        printf("No hay nada que eliminar\n");
+    }else {
+        char confirmar;
+        printf("\nDesea eliminar ?\n");
 
-            if (confirmar == 'si' || confirmar == 'Si') {
-                e[i].codigo = 0;
-                strcpy(e[i].nombre, "");
-            }
-            break;
+        if (confirmar == 'si' || confirmar == 'Si') {
+            punteroEstacion->codigo = 0;
+            strcpy(punteroEstacion->nombre, "Sin registro");
+           printf("\nEliminado correctamente\n");
         }
     }
     system("pause");
