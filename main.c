@@ -826,14 +826,16 @@ void eliminarEstaciones(Estaciones *punteroEstacion) {
 
     if (punteroEstacion->codigo == 0) {
         printf("No hay nada que eliminar\n");
-    }else {
-        char confirmar;
-        printf("\nDesea eliminar ?\n");
+    } else {
+        char confirmar[5];
+        printf("\nDesea eliminar? (si/no): ");
+        fflush(stdin);
+        scanf("%4s", confirmar);
 
-        if (confirmar == 'si' || confirmar == 'Si') {
+        if (strcmp(confirmar, "si") == 0 || strcmp(confirmar, "Si") == 0 ) {
             punteroEstacion->codigo = 0;
             strcpy(punteroEstacion->nombre, "Sin registro");
-           printf("\nEliminado correctamente\n");
+            printf("\nEliminado correctamente\n");
         }
     }
     system("pause");
@@ -958,12 +960,14 @@ void eliminarCargos(Cargos *punteroCargo) {
     system("cls");
 
     if (punteroCargo->codigo == 0) {
-        printf("No hay nada que eliminar");
-    }else {
-        char confirmar;
-        printf("\tDesea eliminar ?\n");
+        printf("No hay nada que eliminar\n");
+    } else {
+        char confirmar[5];
+        printf("\tDesea eliminar ? (si/no): ");
+        fflush(stdin);
+        scanf("%4s", confirmar);
 
-        if (confirmar == 'si' || confirmar == 'Si') {
+        if (strcmp(confirmar, "si") == 0 || strcmp(confirmar, "Si") == 0 ) {
             punteroCargo->codigo = 0;
             strcpy(punteroCargo->nombre, "Sin registro");
             punteroCargo->sueldoBase = 0;
