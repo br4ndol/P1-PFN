@@ -450,7 +450,6 @@ void agregarNominas(Nominas *punteroNomina) {
         punteroNomina->vacaciones = 0.0;
     }
 
-    // 2. Calculo automatico de Regalia Pascual (si el mes de nomina es 12)
     if (mes == 12) {
         int mesesTrabajados = (emp.fechaEntrada.ano < año) ? 12 : (12 - emp.fechaEntrada.mes + 1);
         if (mesesTrabajados < 1) mesesTrabajados = 1;
@@ -467,6 +466,249 @@ void agregarNominas(Nominas *punteroNomina) {
 
     punteroNomina->totalDeducciones = punteroNomina->descAFP + punteroNomina->otroDesc;
     punteroNomina->sueldoNeto = punteroNomina->totalIngreso - punteroNomina->totalDeducciones;
+}
+int guardarNominas(Nominas nomina) {
+    int guardado = 0;
+    FILE *f = fopen(NOMINA_ARCHIVO, "a");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+    } else {
+        if (fprintf(f, "%d;%d;%d;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
+                    nomina.codigo, nomina.codigoEstacion, nomina.codigoEmpleado, nomina.sueldoQuincena,
+                    nomina.incentivo, nomina.comision, nomina.vacaciones, nomina.regalia, nomina.totalIngreso,
+                    nomina.descAFP, nomina.otroDesc, nomina.totalDeducciones, nomina.sueldoNeto) > 0) {
+            guardado = 1;
+        }
+        if (fclose(f) != 0) guardado = 0;
+    }
+    return guardado;
+}
+
+void consultarNominas() {
+    system("cls");
+    char linea[512];
+    Estaciones est;
+    Nominas n;
+    Empleados emp;
+    int estacionSeleccionada;
+
+
+    FILE *fe = fopen(ESTACION_ARCHIVO, "r");
+    if (fe == NULL) {
+        printf("No hay estaciones registradas.\n");
+        system("pause");
+        return;
+    }
+
+    while (fgets(linea, sizeof(linea), fe) != NULL) {
+        if (sscanf(linea, "%d;%59[^\n]", &est.codigo, est.nombre) == 2) {
+            int countEmp = 0;
+            FILE *fn = fopen(NOMINA_ARCHIVO, "r");
+            if (fn != NULL) {
+                char lineaN[512];
+                while (fgets(lineaN, sizeof(lineaN), fn) != NULL) {
+                    if (sscanf(lineaN, "%d;%d;%d;%f;%f;%f;%f;%f;%f;%f;%f;%f;%f",
+                               &n.codigo, &n.codigoEstacion, &n.codigoEmpleado, &n.sueldoQuincena,
+                               &n.incentivo, &n.comision, &n.vacaciones, &n.regalia, &n.totalIngreso,
+                               &n.descAFP, &n.otroDesc, &n.totalDeducciones, &n.sueldoNeto) == 13) {
+                        if (n.codigoEstacion == est.codigo) countEmp++;
+                    }
+                }
+                fclose(fn);
+            }
+            printf("%02d - %s (%d Empleados)\n", est.codigo, est.nombre, countEmp);
+        }
+    }
+    fclose(fe);
+
+    printf("\nSeleccione la estacion para consultar: ");
+    scanf("%d", &estacionSeleccionada);
+
+    char nombreEstacion[TAM] = "Desconocida";
+    fe = fopen(ESTACION_ARCHIVO, "r");
+    while (fgets(linea, sizeof(linea), fe) != NULL) {
+        if (sscanf(linea, "%d;%59[^\n]", &est.codigo, est.nombre) == 2 && est.codigo == estacionSeleccionada) {
+            strcpy(nombreEstacion, est.nombre);
+            break;
+        }
+    }
+    fclose(fe);
+
+    system("cls");
+    printf("Estacion: %s\n\n", nombreEstacion);
+    printf("%-18s %-13s %-12s %-10s %-9s %-9s %-9s %-9s %-11s %-9s %-9s %-11s %-10s\n",
+           "Empleado", "Cedula", "Cuenta", "Sueldo Q.", "Incent.", "Comis.", "Vacac.", "Regalia",
+           "Tot.Ing.", "Desc.AFP", "Otro D.", "Tot.Ded.", "Neto");
+
+
+    FILE *fn = fopen(NOMINA_ARCHIVO, "r");
+    if (fn != NULL) {
+        while (fgets(linea, sizeof(linea), fn) != NULL) {
+            if (sscanf(linea, "%d;%d;%d;%f;%f;%f;%f;%f;%f;%f;%f;%f;%f",
+                       &n.codigo, &n.codigoEstacion, &n.codigoEmpleado, &n.sueldoQuincena,
+                       &n.incentivo, &n.comision, &n.vacaciones, &n.regalia, &n.totalIngreso,
+                       &n.descAFP, &n.otroDesc, &n.totalDeducciones, &n.sueldoNeto) == 13) {
+                if (n.codigoEstacion == estacionSeleccionada) {
+                    char nombreEmpleado[TAM] = "N/A", cedulaEmpleado[13] = "N/A";
+                    int cuentaEmpleado = 0;
+
+                    FILE *femp = fopen(EMPLEADOS_ARCHIVO, "r");
+                    if (femp != NULL) {
+                        char lineaE[512];
+                        while (fgets(lineaE, sizeof(lineaE), femp) != NULL) {
+                            if (sscanf(lineaE, "%d;%59[^;];%12[^;];%15[^;];%29[^;];%59[^;];%d;%d;%d;%d;%d;%15[^;];%d",
+                                       &emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
+                                       &emp.fechaEntrada.dia, &emp.fechaEntrada.mes, &emp.fechaEntrada.ano,
+                                       &emp.estacion, &emp.cargo, emp.tipoCuentaBancaria, &emp.cuentaBancaria) == 13) {
+                                if (emp.codigo == n.codigoEmpleado) {
+                                    strcpy(nombreEmpleado, emp.nombre);
+                                    strcpy(cedulaEmpleado, emp.cedula);
+                                    cuentaEmpleado = emp.cuentaBancaria;
+                                    break;
+                                }
+                            }
+                        }
+                        fclose(femp);
+                    }
+
+                    printf("%-18s %-13s %-12d %-10.2f %-9.2f %-9.2f %-9.2f %-9.2f %-11.2f %-9.2f %-9.2f %-11.2f %-10.2f\n",
+                           nombreEmpleado, cedulaEmpleado, cuentaEmpleado, n.sueldoQuincena, n.incentivo, n.comision,
+                           n.vacaciones, n.regalia, n.totalIngreso, n.descAFP,
+                           n.otroDesc, n.totalDeducciones, n.sueldoNeto);
+                }
+            }
+        }
+        fclose(fn);
+    }
+    printf("\n");
+    system("pause");
+}
+
+void modificarNominas() {
+    system("cls");
+    FILE *fn = fopen(NOMINA_ARCHIVO, "r");
+    if (fn == NULL) {
+        printf("No hay nominas registradas.\n");
+        system("pause");
+        return;
+    }
+
+    FILE *temp = fopen("temp_nominas.dat", "w");
+    int buscarEpleado, encontrado = 0;
+    char linea[512];
+    Nominas n;
+
+    printf("Ingrese el codigo del empleado cuya nomina desea modificar: ");
+    scanf("%d", &buscarEpleado);
+
+    while (fgets(linea, sizeof(linea), fn) != NULL) {
+        if (sscanf(linea, "%d;%d;%d;%f;%f;%f;%f;%f;%f;%f;%f;%f;%f",
+                   &n.codigo, &n.codigoEstacion, &n.codigoEmpleado, &n.sueldoQuincena,
+                   &n.incentivo, &n.comision, &n.vacaciones, &n.regalia, &n.totalIngreso,
+                   &n.descAFP, &n.otroDesc, &n.totalDeducciones, &n.sueldoNeto) == 13) {
+            if (n.codigoEmpleado == buscarEpleado && !encontrado) {
+                encontrado = 1;
+                printf("\nNuevo Incentivo (actual %.2f): ", n.incentivo);
+                scanf("%f", &n.incentivo);
+                printf("Nuevo Otro descuento (actual %.2f): ", n.otroDesc);
+                scanf("%f", &n.otroDesc);
+
+                n.totalIngreso = n.sueldoQuincena + n.incentivo + n.comision + n.vacaciones + n.regalia;
+                n.totalDeducciones = n.descAFP + n.otroDesc;
+                n.sueldoNeto = n.totalIngreso - n.totalDeducciones;
+                printf("\nNomina actualizada correctamente.\n");
+            }
+            fprintf(temp, "%d;%d;%d;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
+                    n.codigo, n.codigoEstacion, n.codigoEmpleado, n.sueldoQuincena,
+                    n.incentivo, n.comision, n.vacaciones, n.regalia, n.totalIngreso,
+                    n.descAFP, n.otroDesc, n.totalDeducciones, n.sueldoNeto);
+        }
+    }
+
+    fclose(fn);
+    fclose(temp);
+
+    if (encontrado) {
+        remove(NOMINA_ARCHIVO);
+        rename("temp_nominas.dat", NOMINA_ARCHIVO);
+    } else {
+        remove("temp_nominas.dat");
+        printf("No se encontro nomina para ese empleado.\n");
+    }
+    system("pause");
+}
+
+void eliminarNominas() {
+    system("cls");
+    FILE *fn = fopen(NOMINA_ARCHIVO, "r");
+    if (fn == NULL) {
+        printf("No hay nominas registradas.\n");
+        system("pause");
+        return;
+    }
+
+    FILE *temp = fopen("temp_nominas.dat", "w");
+    int buscarEmpleado, eliminado = 0;
+    char linea[512];
+    Nominas n;
+
+    printf("Ingrese el codigo del empleado cuya nomina desea eliminar: ");
+    scanf("%d", &buscarEmpleado);
+
+    while (fgets(linea, sizeof(linea), fn) != NULL) {
+        if (sscanf(linea, "%d;%d;%d;%f;%f;%f;%f;%f;%f;%f;%f;%f;%f",
+                   &n.codigo, &n.codigoEstacion, &n.codigoEmpleado, &n.sueldoQuincena,
+                   &n.incentivo, &n.comision, &n.vacaciones, &n.regalia, &n.totalIngreso,
+                   &n.descAFP, &n.otroDesc, &n.totalDeducciones, &n.sueldoNeto) == 13) {
+            if (n.codigoEmpleado == buscarEmpleado && !eliminado) {
+                char confirmar;
+                printf("Nomina encontrada (Neto: %.2f). Desea eliminar? (s/n): ", n.sueldoNeto);
+                fflush(stdin);
+                scanf("%c", &confirmar);
+                if (confirmar == 's' || confirmar == 'S') {
+                    eliminado = 1;
+                    printf("\nNomina eliminada correctamente.\n");
+                    continue;
+                }
+            }
+            fprintf(temp, "%d;%d;%d;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f\n",
+                    n.codigo, n.codigoEstacion, n.codigoEmpleado, n.sueldoQuincena,
+                    n.incentivo, n.comision, n.vacaciones, n.regalia, n.totalIngreso,
+                    n.descAFP, n.otroDesc, n.totalDeducciones, n.sueldoNeto);
+        }
+    }
+
+    fclose(fn);
+    fclose(temp);
+
+    if (eliminado) {
+        remove(NOMINA_ARCHIVO);
+        rename("temp_nominas.dat", NOMINA_ARCHIVO);
+    } else {
+        remove("temp_nominas.dat");
+        printf("No se elimino ningun registro.\n");
+    }
+    system("pause");
+}
+
+int leerNominaContador() {
+    int contador = 0;
+    FILE *f = fopen(NOMINA_CONTADOR, "r");
+    if (f != NULL) {
+        fscanf(f, "%d", &contador);
+        fclose(f);
+    }
+    return contador;
+}
+
+void guardarNominaContador(int contador) {
+    FILE *f = fopen(NOMINA_CONTADOR, "w");
+    if (f == NULL)
+        printf("Error al abrir el archivo del contador\n");
+    else {
+        fprintf(f, "%d", contador);
+        fclose(f);
+    }
 }
 
 void estaciones(Estaciones *punteroEstacion) {
