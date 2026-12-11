@@ -836,9 +836,6 @@ void eliminarEstaciones(Estaciones *punteroEstacion) {
         fflush(stdin);
         scanf("%c", &confirmar);
 
-        // 'si' no es un caracter valido: las comillas simples son para UN solo
-        // caracter. Ademas faltaba leer el valor con scanf, asi que la condicion
-        // nunca se cumplia. Se compara con 's' o 'S'.
         if (confirmar == 's' || confirmar == 'S') {
             punteroEstacion->codigo = 0;
             strcpy(punteroEstacion->nombre, "Sin registro");
@@ -974,8 +971,6 @@ void eliminarCargos(Cargos *punteroCargo) {
         fflush(stdin);
         scanf("%c", &confirmar);
 
-        // Mismo caso que en eliminarEstaciones: 'si' no es un caracter y faltaba
-        // el scanf, por eso nunca eliminaba nada.
         if (confirmar == 's' || confirmar == 'S') {
             punteroCargo->codigo = 0;
             strcpy(punteroCargo->nombre, "Sin registro");
