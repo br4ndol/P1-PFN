@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #define ARCHIVO "cargos.txt"
+#define CONTADOR "contador.txt"
 
 typedef struct Cargos {
     int codigo;
@@ -9,18 +10,28 @@ typedef struct Cargos {
     float sueldoBase;
 } Cargos;
 
+//Variables Globales
+int contadorCargos = 0;
+
+//Funciones
 void titulo(char *nombre);
 void leer(Cargos *);
 int guardar(Cargos);
 void lista();
+int leerContador();
+void guardarContador(int);
 
 int main() {
     Cargos c = {0, "", 0.0};
+
+    contadorCargos = leerContador();
 
     leer(&c);
 
 
     if (guardar(c)) {
+        contadorCargos++;
+        guardarContador(contadorCargos);
         printf("Producto registrado correctamente\n");
         lista();
     }
@@ -42,8 +53,9 @@ void titulo(char *nombre) {
 void leer(Cargos *c) {
     system("cls");
     titulo("NUEVO");
-    printf("Codigo: ");
-    scanf("%d", &c->codigo);
+    printf("Codigo: %d\n", contadorCargos + 1);
+    c->codigo = contadorCargos + 1;
+
     printf("Nombre: ");
     fflush(stdin);
     gets(c->nombre);
@@ -81,6 +93,26 @@ void lista () {
             printf("%d\t%s\t%f\n", c.codigo, c.nombre, c.sueldoBase);
             fread(&c, sizeof(Cargos), 1, f);
         }
+        fclose(f);
+    }
+}
+
+int leerContador() {
+    int contador = 0;
+    FILE *f = fopen(CONTADOR, "r");
+    if (f != NULL) {
+        fscanf(f, "%d", &contador);
+        fclose(f);
+    }
+    return contador;
+}
+
+void guardarContador(int contador) {
+    FILE *f = fopen(CONTADOR, "w");
+    if (f == NULL)
+        printf("Error al abrir el archivo del contador\n");
+    else {
+        fprintf(f, "%d", contador);
         fclose(f);
     }
 }
