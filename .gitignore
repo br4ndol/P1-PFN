@@ -10,6 +10,12 @@
 *.dylib
 *.d
 
+# --- Datos de prueba ---
+*.cont
+*.dat
+*.txt
+*.md
+
 # --- Depuración / símbolos ---
 *.pdb
 *.ilk
