@@ -50,10 +50,27 @@ typedef struct Empleados {
     int cuentaBancaria;
 } Empleados;
 
+typedef struct Nominas {
+    int codigo;
+    int codigoEstacion;
+    int codigoEmpleado;
+    float sueldoQuincena;
+    float incentivo;
+    float comision;
+    float vacaciones;
+    float regalia;
+    float totalIngreso;
+    float descAFP;
+    float otroDesc;
+    float totalDeducciones;
+    float sueldoNeto;
+}Nominas;
+
 // Variables Globales
 int contadorCargos = 0;
 int contadorEstaciones = 0;
 int contadorEmpleados = 0;
+int contadorNominas = 0;
 
 // Funciones
 int menu();
