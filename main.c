@@ -13,6 +13,9 @@
 #define EMPLEADOS_ARCHIVO "empleados.dat"
 #define EMPLEADOS_CONTADOR "empleados.cont"
 
+#define NOMINA_ARCHIVO "nominas.dat"
+#define NOMINA_CONTADOR "nominas.cont"
+
 #define TAM 60
 
 // Estructuras
