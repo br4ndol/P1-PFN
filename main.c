@@ -74,6 +74,7 @@ int contadorNominas = 0;
 
 // Funciones
 int menu();
+void subMenu(char *texto);
 
 //Funciones de Nomina
 void nominas(Nominas *punteroNomina);
@@ -172,15 +173,24 @@ int menu() {
     return opcion;
 }
 
+void subMenu(char *texto) {
+    printf("|#########################################|\n");
+    printf("|############ Menu %s #############|\n", texto);
+    printf("|#########################################|\n");
+    printf("|\t\t\t\t\t  |\n");
+    printf("|\t\t1. Agregar\t\t  |\n");
+    printf("|\t\t2. Consultar\t\t  |\n");
+    printf("|\t\t3. Modificar\t\t  |\n");
+    printf("|\t\t4. Eliminar\t\t  |\n");
+    printf("|\t\t5. Salir\t\t  |\n");
+    printf("|-----------------------------------------|\n");
+    printf("| Eliga una opcion: ");
+}
+
 void empleados(Empleados *punteroEmpleado) {
     system("cls");
     int opcion = 0;
-    printf("\tEMPLEADOS\n\n");
-    printf("1. Agregar\n");
-    printf("2. Consultar\n");
-    printf("3. Modificar\n");
-    printf("4. Eliminar\n");
-    printf("5. Salir\n");
+    subMenu("Empleados");
     scanf("%d", &opcion);
 
     switch (opcion) {
@@ -315,12 +325,7 @@ void nominas(Nominas *punteroNomina) {
 
     system("cls");
     int opcion = 0;
-    printf("\tNOMINAS\n\n");
-    printf("1. Agregar\n");
-    printf("2. Consultar\n");
-    printf("3. Modificar\n");
-    printf("4. Eliminar\n");
-    printf("5. Salir\n");
+    subMenu("Mominas");
     scanf("%d", &opcion);
 
     switch (opcion) {
@@ -735,12 +740,7 @@ void estaciones(Estaciones *punteroEstacion) {
 
     system("cls");
     int opcion = 0;
-    printf("\tESTACIONES\n\n");
-    printf("1. Agregar\n");
-    printf("2. Consultar\n");
-    printf("3. Modificar\n");
-    printf("4. Eliminar\n");
-    printf("5. Salir\n");
+    subMenu("Estaciones");
     scanf("%d", &opcion);
 
     switch (opcion) {
@@ -866,12 +866,7 @@ void cargos(Cargos *punteroCargo) {
 
     system("cls");
     int opcion = 0;
-    printf("\tCARGOS\n\n");
-    printf("1. Agregar\n");
-    printf("2. Consultar\n");
-    printf("3. Modificar\n");
-    printf("4. Eliminar\n");
-    printf("5. Salir\n");
+    subMenu("Cargos");
     scanf("%d", &opcion);
 
     switch (opcion) {
