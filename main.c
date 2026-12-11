@@ -108,8 +108,10 @@ void cargos(Cargos *punteroCargo);
 void agregarCargos(Cargos *punteroCargo);
 int guardarCargos(Cargos cargo);
 void consultarCargos();
+void modificarCargos();
 int leerCargoContador();
 void guardarCargoContador(int contador);
+void modificarCargos();
 void eliminarCargos(Cargos *punteroCargo);
 
 int main() {
@@ -947,11 +949,10 @@ void cargos(Cargos *punteroCargo) {
             break;
         case 2:
             consultarCargos();
+            system("pause");
             break;
         case 3:
-            system("cls");
-            printf("Modificar\n");
-            system("pause");
+            modificarCargos();
             break;
         case 4:
             system("cls");
@@ -1010,7 +1011,6 @@ void consultarCargos() {
         }
         fclose(f);
     }
-    system("pause");
 }
 
 int leerCargoContador() {
@@ -1031,6 +1031,78 @@ void guardarCargoContador(int contador) {
         fprintf(f, "%d", contador);
         fclose(f);
     }
+}
+
+void modificarCargos() {
+    system("cls");
+
+    FILE *f = fopen(CARGO_ARCHIVO, "r");
+    if (f == NULL) {
+        printf("No hay cargos registrados\n");
+        system("pause");
+        return;
+    }
+
+    Cargos lista[LIM];
+    int total = 0;
+    char linea[256];
+
+    // 1. Traer todos los cargos del archivo a un arreglo
+    while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
+        if (sscanf(linea, "%d;%59[^;];%f", &lista[total].codigo, lista[total].nombre,
+                   &lista[total].sueldoBase) == 3)
+            total++;
+    }
+    fclose(f);
+
+    int codigo, i, posicion = -1;
+
+    consultarCargos();
+    printf("\nCodigo del cargo a modificar: ");
+    scanf("%d", &codigo);
+
+    for (i = 0; i < total; i++) {
+        if (lista[i].codigo == codigo) {
+            posicion = i;
+            break;
+        }
+    }
+
+    if (posicion == -1) {
+        printf("Cargo no encontrado\n");
+        system("pause");
+        return;
+    }
+
+    printf("Nombre actual: %s\n", lista[posicion].nombre);
+    printf("Nuevo nombre: ");
+    fflush(stdin);
+    fgets(lista[posicion].nombre, TAM, stdin);
+
+    int largo = strlen(lista[posicion].nombre);
+    if (largo > 0 && lista[posicion].nombre[largo - 1] == '\n')
+        lista[posicion].nombre[largo - 1] = '\0';
+
+    printf("Sueldo base actual: %.2f\n", lista[posicion].sueldoBase);
+    printf("Nuevo sueldo base: ");
+    scanf("%f", &lista[posicion].sueldoBase);
+    fflush(stdin);
+
+    // 2. Reescribir el archivo completo con los datos nuevos
+    f = fopen(CARGO_ARCHIVO, "w");
+    if (f == NULL) {
+        printf("Error al abrir el archivo\n");
+        system("pause");
+        return;
+    }
+
+    for (i = 0; i < total; i++) {
+        fprintf(f, "%d;%s;%.2f\n", lista[i].codigo, lista[i].nombre, lista[i].sueldoBase);
+    }
+    fclose(f);
+
+    printf("Cargo modificado correctamente\n");
+    system("pause");
 }
 
 void eliminarCargos(Cargos *punteroCargo) {
