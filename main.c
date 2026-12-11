@@ -191,6 +191,10 @@ void subMenu(char *texto) {
     printf("| Eliga una opcion: ");
 }
 
+//######################################################################################################################
+//##########################################        Empleados         ##################################################
+//######################################################################################################################
+
 void empleados(Empleados *punteroEmpleado) {
     system("cls");
     int opcion = 0;
@@ -322,6 +326,10 @@ void guardarEmpleadoContador(int contador) {
         fclose(f);
     }
 }
+
+//######################################################################################################################
+//###########################################        Nominas         ###################################################
+//######################################################################################################################
 
 void nominas(Nominas *punteroNomina) {
 
@@ -738,6 +746,10 @@ void guardarNominaContador(int contador) {
     }
 }
 
+//######################################################################################################################
+//##########################################        Estaciones        ##################################################
+//######################################################################################################################
+
 void estaciones(Estaciones *punteroEstacion) {
 
     contadorEstaciones = leerEstacionContador();
@@ -925,6 +937,10 @@ void eliminarEstaciones(Estaciones *punteroEstacion) {
     system("pause");
 }
 
+//######################################################################################################################
+//###########################################        CARGOS       ######################################################
+//######################################################################################################################
+
 void cargos(Cargos *punteroCargo) {
 
     contadorCargos = leerCargoContador();
@@ -1047,7 +1063,6 @@ void modificarCargos() {
     int total = 0;
     char linea[256];
 
-    // 1. Traer todos los cargos del archivo a un arreglo
     while (total < LIM && fgets(linea, sizeof(linea), f) != NULL) {
         if (sscanf(linea, "%d;%59[^;];%f", &lista[total].codigo, lista[total].nombre,
                    &lista[total].sueldoBase) == 3)
@@ -1088,7 +1103,6 @@ void modificarCargos() {
     scanf("%f", &lista[posicion].sueldoBase);
     fflush(stdin);
 
-    // 2. Reescribir el archivo completo con los datos nuevos
     f = fopen(CARGO_ARCHIVO, "w");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
