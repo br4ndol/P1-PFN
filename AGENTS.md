@@ -93,6 +93,8 @@ sí evitar `remove`/`rename`/`r+` y preguntar antes de introducir `enum`.
 - Falta lo que exige el mandato: período de pago y matriz. El `enum FormatoFecha` y la
   `union FechaCompleta` ya existen, pero solo para mostrar la fecha unida en `consultarEmpleados`;
   el mandato los quiere para datos alternativos mutuamente excluyentes (p. ej. modalidad de pago).
-- `consultarEmpleados` imprime una tabla: busca el nombre del cargo y su sueldo en `cargos.dat` y el
-  nombre de la estación en `estaciones.dat`. Si el código no existe muestra `N/A`. Las columnas
-  truncan el texto a su ancho (`%-25.25s`).
+- Las funciones `consultar*` imprimen un bloque vertical por registro (`Codigo:`, `Nombre:`, ...,
+  con línea en blanco entre registros), no tablas horizontales: la consola/TUI no las mostraba
+  completas.
+- `consultarEmpleados` busca el nombre del cargo y su sueldo en `cargos.dat` y el nombre de la
+  estación en `estaciones.dat`; si el código no existe muestra `N/A`.

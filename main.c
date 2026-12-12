@@ -442,12 +442,6 @@ void consultarEmpleados() {
         printf("Error al abrir el archivo\n");
     }
     else {
-        printf("%-6s | %-25s | %-15s | %-15s | %-30s | %-25s | %-16s | %-27s | %-26s | %-14s | %-15s | %-19s | %-9s\n",
-               "Codigo", "Nombre", "Cedula", "Telefono", "Correo Electronico", "Direccion",
-               "Fecha de entrada", "Cargo", "Estacion", "Tipo de cuenta", "Cuenta Bancaria",
-               "Sueldo base mensual", "Sueldo T");
-        printf("-------+--------------------------+----------------+----------------+-------------------------------+--------------------------+-----------------+----------------------------+---------------------------+---------------+----------------+--------------------+----------\n");
-
         while (fgets(linea, sizeof(linea), f) != NULL) {
             if (sscanf(linea, "%d;%59[^;];%15[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
                        &emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
@@ -464,10 +458,19 @@ void consultarEmpleados() {
 
                 formatearFecha(emp.fechaEntrada, FECHA_TEXTO, &fecha, textoFecha);
 
-                printf("%-6d | %-25.25s | %-15.15s | %-15.15s | %-30.30s | %-25.25s | %-16.16s | %-27.27s | %-26.26s | %-14.14s | %-15d | %-19.2f | %-9.2f\n",
-                       emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
-                       textoFecha, nombreCargo, nombreEstacion, emp.tipoCuentaBancaria,
-                       emp.cuentaBancaria, sueldoBase, sueldoBase);
+                printf("Codigo: %d\n", emp.codigo);
+                printf("Nombre: %s\n", emp.nombre);
+                printf("Cedula: %s\n", emp.cedula);
+                printf("Telefono: %s\n", emp.telefono);
+                printf("Correo Electronico: %s\n", emp.email);
+                printf("Direccion: %s\n", emp.direccion);
+                printf("Fecha de entrada: %s\n", textoFecha);
+                printf("Cargo: %s\n", nombreCargo);
+                printf("Estacion: %s\n", nombreEstacion);
+                printf("Tipo de cuenta: %s\n", emp.tipoCuentaBancaria);
+                printf("Cuenta Bancaria: %d\n", emp.cuentaBancaria);
+                printf("Sueldo base mensual: %.2f\n", sueldoBase);
+                printf("Sueldo T: %.2f\n\n", sueldoBase);
             }
         }
         fclose(f);
@@ -919,10 +922,8 @@ void consultarNominas() {
 
     system("cls");
     printf("Estacion: %s\n\n", nombreEstacion);
-    printf("%-5s %-18s %-13s %-12s %-10s %-9s %-9s %-9s %-9s %-11s %-9s %-9s %-11s %-10s\n",
-           "Cod.", "Empleado", "Cedula", "Cuenta", "Sueldo Q.", "Incent.", "Comis.", "Vacac.", "Regalia",
-           "Tot.Ing.", "Desc.AFP", "Otro D.", "Tot.Ded.", "Neto");
 
+    int encontradas = 0;
     FILE *fn = fopen(NOMINA_ARCHIVO, "r");
     if (fn != NULL) {
         while (fgets(linea, sizeof(linea), fn) != NULL) {
@@ -931,7 +932,7 @@ void consultarNominas() {
                        &n.incentivo, &n.comision, &n.vacaciones, &n.regalia, &n.totalIngreso,
                        &n.descAFP, &n.otroDesc, &n.totalDeducciones, &n.sueldoNeto) == 13) {
                 if (n.codigoEstacion == estacionSeleccionada) {
-                    char nombreEmpleado[TAM] = "N/A", cedulaEmpleado[13] = "N/A";
+                    char nombreEmpleado[TAM] = "N/A", cedulaEmpleado[16] = "N/A";
                     int cuentaEmpleado = 0;
 
                     FILE *femp = fopen(EMPLEADOS_ARCHIVO, "r");
@@ -953,16 +954,30 @@ void consultarNominas() {
                         fclose(femp);
                     }
 
-                    printf("%-5d %-18s %-13s %-12d %-10.2f %-9.2f %-9.2f %-9.2f %-9.2f %-11.2f %-9.2f %-9.2f %-11.2f %-10.2f\n",
-                           n.codigo, nombreEmpleado, cedulaEmpleado, cuentaEmpleado, n.sueldoQuincena, n.incentivo, n.comision,
-                           n.vacaciones, n.regalia, n.totalIngreso, n.descAFP,
-                           n.otroDesc, n.totalDeducciones, n.sueldoNeto);
+                    encontradas++;
+
+                    printf("Codigo: %d\n", n.codigo);
+                    printf("Empleado: %s\n", nombreEmpleado);
+                    printf("Cedula: %s\n", cedulaEmpleado);
+                    printf("Cuenta Bancaria: %d\n", cuentaEmpleado);
+                    printf("Sueldo quincenal: %.2f\n", n.sueldoQuincena);
+                    printf("Incentivo: %.2f\n", n.incentivo);
+                    printf("Comision: %.2f\n", n.comision);
+                    printf("Vacaciones: %.2f\n", n.vacaciones);
+                    printf("Regalia: %.2f\n", n.regalia);
+                    printf("Total ingresos: %.2f\n", n.totalIngreso);
+                    printf("Desc. AFP: %.2f\n", n.descAFP);
+                    printf("Otro descuento: %.2f\n", n.otroDesc);
+                    printf("Total deducciones: %.2f\n", n.totalDeducciones);
+                    printf("Sueldo neto: %.2f\n\n", n.sueldoNeto);
                 }
             }
         }
         fclose(fn);
     }
-    printf("\n");
+
+    if (encontradas == 0)
+        printf("No hay nominas registradas en esta estacion\n");
 }
 
 void modificarNominas() {
@@ -1233,8 +1248,10 @@ void consultarEstaciones() {
     else {
         while (fgets(linea, sizeof(linea), f) != NULL) {
             if (sscanf(linea, "%d;%59[^\n]",
-                       &e.codigo, e.nombre) == 2)
-                printf("Codigo: %d\tNombre: %s\n", e.codigo, e.nombre);
+                       &e.codigo, e.nombre) == 2) {
+                printf("Codigo: %d\n", e.codigo);
+                printf("Nombre: %s\n\n", e.nombre);
+            }
         }
         fclose(f);
     }
@@ -1476,8 +1493,11 @@ void consultarCargos() {
     else {
         while (fgets(linea, sizeof(linea), f) != NULL) {
             if (sscanf(linea, "%d;%59[^;];%f",
-                       &c.codigo, c.nombre, &c.sueldoBase) == 3)
-                printf("Codigo: %d\tNombre: %s\tSueldo base: %.2f\n", c.codigo, c.nombre, c.sueldoBase);
+                       &c.codigo, c.nombre, &c.sueldoBase) == 3) {
+                printf("Codigo: %d\n", c.codigo);
+                printf("Nombre: %s\n", c.nombre);
+                printf("Sueldo base: %.2f\n\n", c.sueldoBase);
+            }
         }
         fclose(f);
     }
