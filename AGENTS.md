@@ -54,7 +54,15 @@ sí evitar `remove`/`rename`/`r+` y preguntar antes de introducir `enum`.
 
 ## Consola (Windows/MinGW)
 
-- `system("cls")`, `system("pause")`, `fflush(stdin)` y `gets` son intencionales (código de clase).
+- `system("cls")` y `system("pause")` son intencionales (consola de Windows).
+- `gets` y `fflush(stdin)` son intencionales (código de clase). **No cambiarlos**:
+  - El profesor enseña con `gets`/`fflush(stdin)` en Dev-C++ y todo `main.c` está escrito así. El
+    usuario pidió expresamente mantenerlo: se intentó un helper `leerLinea` con `fgets` y lo revirtió.
+  - `gets` es inseguro y el compilador lo avisa, pero en MinGW/Dev-C++ **compila**: es warning, no
+    error. El límite real lo pone el tamaño de cada campo (nombre 60, cédula 13, teléfono 16, email 30).
+  - `fflush(stdin)` no es estándar, pero en Windows/MinGW es lo que vacía el buffer después de cada
+    `scanf`. Cambiarlo altera el flujo interactivo y puede dejar `\n` colgando.
+  - Solo cambiarlo si el usuario lo pide explícitamente.
 - `subMenu(char *)` **solo dibuja** el menú: cada submenú ejecuta **una** operación y vuelve al
   principal. No hay ciclo; no asumir que repite.
 - Revisar el retorno de `scanf`: si falla deja el carácter y produce el bucle de "opción válida".
