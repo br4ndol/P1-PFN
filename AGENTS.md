@@ -57,7 +57,9 @@ sí evitar `remove`/`rename`/`r+` y preguntar antes de introducir `enum`.
 - `system("cls")` y `system("pause")` son intencionales (consola de Windows).
 - `gets` y `fflush(stdin)` son intencionales (código de clase). **No cambiarlos**:
   - El profesor enseña con `gets`/`fflush(stdin)` en Dev-C++ y todo `main.c` está escrito así. El
-    usuario pidió expresamente mantenerlo: se intentó un helper `leerLinea` con `fgets` y lo revirtió.
+    usuario pidió expresamente mantenerlo: se probaron helpers con `fgets` (`leerLinea` propio y
+    `leerCadena` de un colaborador) y ambos se quitaron. La forma correcta es
+    `printf("Campo: "); fflush(stdin); gets(campo);`.
   - `gets` es inseguro y el compilador lo avisa, pero en MinGW/Dev-C++ **compila**: es warning, no
     error. El límite real lo pone el tamaño de cada campo (nombre 60, cédula 13, teléfono 16, email 30).
   - `fflush(stdin)` no es estándar, pero en Windows/MinGW es lo que vacía el buffer después de cada

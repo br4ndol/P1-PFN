@@ -96,7 +96,6 @@ void guardarEmpleadoContador(int contador);
 void consultarEmpleados();
 void modificarEmpleados();
 void eliminarEmpleados();
-void leerCadena(char *destino, int tamano);
 
 // Funciones de Estaciones
 void estaciones(Estaciones *punteroEstacion);
@@ -242,19 +241,24 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     punteroEmpleado->codigo = contadorEmpleados + 1;
 
     printf("Nombre: ");
-    leerCadena(punteroEmpleado->nombre, TAM);
+    fflush(stdin);
+    gets(punteroEmpleado->nombre);
 
     printf("Cedula: ");
-    leerCadena(punteroEmpleado->cedula, 16);
+    fflush(stdin);
+    gets(punteroEmpleado->cedula);
 
     printf("Telefono: ");
-    leerCadena(punteroEmpleado->telefono, 16);
+    fflush(stdin);
+    gets(punteroEmpleado->telefono);
 
     printf("Corro Electronico: ");
-    leerCadena(punteroEmpleado->email, 30);
+    fflush(stdin);
+    gets(punteroEmpleado->email);
 
     printf("Direccion: ");
-    leerCadena(punteroEmpleado->direccion, TAM);
+    fflush(stdin);
+    gets(punteroEmpleado->direccion);
 
     printf("Fecha - Dia: ");
     scanf("%d", &punteroEmpleado->fechaEntrada.dia);
@@ -277,7 +281,8 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     fflush(stdin);
 
     printf("Tipo de Cuenta Bancaria: ");
-    leerCadena(punteroEmpleado->tipoCuentaBancaria, 16);
+    fflush(stdin);
+    gets(punteroEmpleado->tipoCuentaBancaria);
 
     printf("Cuenta Bancaria: ");
     scanf("%d", &punteroEmpleado->cuentaBancaria);
@@ -346,22 +351,6 @@ void guardarEmpleadoContador(int contador) {
         fprintf(f, "%d", contador);
         fclose(f);
     }
-}
-
-void leerCadena(char *destino, int tamano) {
-    char temporal[512];
-    int largo;
-
-    temporal[0] = '\0';
-    fflush(stdin);
-    if (fgets(temporal, sizeof(temporal), stdin) != NULL) {
-        largo = strlen(temporal);
-        if (largo > 0 && temporal[largo - 1] == '\n')
-            temporal[largo - 1] = '\0';
-    }
-
-    strncpy(destino, temporal, tamano - 1);
-    destino[tamano - 1] = '\0';
 }
 
 void consultarEmpleados() {
@@ -436,23 +425,28 @@ void modificarEmpleados() {
 
     printf("Nombre actual: %s\n", lista[posicion].nombre);
     printf("Nuevo nombre: ");
-    leerCadena(lista[posicion].nombre, TAM);
+    fflush(stdin);
+    gets(lista[posicion].nombre);
 
     printf("Cedula actual: %s\n", lista[posicion].cedula);
     printf("Nueva cedula: ");
-    leerCadena(lista[posicion].cedula, 16);
+    fflush(stdin);
+    gets(lista[posicion].cedula);
 
     printf("Telefono actual: %s\n", lista[posicion].telefono);
     printf("Nuevo telefono: ");
-    leerCadena(lista[posicion].telefono, 16);
+    fflush(stdin);
+    gets(lista[posicion].telefono);
 
     printf("Email actual: %s\n", lista[posicion].email);
     printf("Nuevo email: ");
-    leerCadena(lista[posicion].email, 30);
+    fflush(stdin);
+    gets(lista[posicion].email);
 
     printf("Direccion actual: %s\n", lista[posicion].direccion);
     printf("Nueva direccion: ");
-    leerCadena(lista[posicion].direccion, TAM);
+    fflush(stdin);
+    gets(lista[posicion].direccion);
 
     printf("Fecha actual: %02d/%02d/%04d\n", lista[posicion].fechaEntrada.dia,
            lista[posicion].fechaEntrada.mes, lista[posicion].fechaEntrada.ano);
@@ -473,7 +467,8 @@ void modificarEmpleados() {
 
     printf("Tipo de cuenta actual: %s\n", lista[posicion].tipoCuentaBancaria);
     printf("Nuevo tipo de cuenta: ");
-    leerCadena(lista[posicion].tipoCuentaBancaria, 16);
+    fflush(stdin);
+    gets(lista[posicion].tipoCuentaBancaria);
 
     printf("Cuenta actual: %d\n", lista[posicion].cuentaBancaria);
     printf("Nueva cuenta: ");
@@ -1210,11 +1205,7 @@ void modificarEstaciones() {
     printf("Nombre actual: %s\n", lista[posicion].nombre);
     printf("Nuevo nombre: ");
     fflush(stdin);
-    fgets(lista[posicion].nombre, TAM, stdin);
-
-    int largo = strlen(lista[posicion].nombre);
-    if (largo > 0 && lista[posicion].nombre[largo - 1] == '\n')
-        lista[posicion].nombre[largo - 1] = '\0';
+    gets(lista[posicion].nombre);
 
     f = fopen(ESTACION_ARCHIVO, "w");
     if (f == NULL) {
@@ -1457,11 +1448,7 @@ void modificarCargos() {
     printf("Nombre actual: %s\n", lista[posicion].nombre);
     printf("Nuevo nombre: ");
     fflush(stdin);
-    fgets(lista[posicion].nombre, TAM, stdin);
-
-    int largo = strlen(lista[posicion].nombre);
-    if (largo > 0 && lista[posicion].nombre[largo - 1] == '\n')
-        lista[posicion].nombre[largo - 1] = '\0';
+    gets(lista[posicion].nombre);
 
     printf("Sueldo base actual: %.2f\n", lista[posicion].sueldoBase);
     printf("Nuevo sueldo base: ");
