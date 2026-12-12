@@ -37,6 +37,16 @@ typedef struct FechaEntrada {
     int ano;
 } FechaEntrada;
 
+typedef enum {
+    FECHA_TEXTO,
+    FECHA_NUMERO
+} FormatoFecha;
+
+typedef union FechaCompleta {
+    char texto[11];
+    int numero;
+} FechaCompleta;
+
 typedef struct Empleados {
     int codigo;
     char nombre[TAM];
@@ -94,6 +104,10 @@ int guardarEmpleado(Empleados empleado);
 int leerEmpleadoContador();
 void guardarEmpleadoContador(int contador);
 void consultarEmpleados();
+int buscarCargo(int codigo, char *nombre, float *sueldoBase);
+int buscarEstacion(int codigo, char *nombre);
+void formatearFecha(FechaEntrada fechaEntrada, FormatoFecha formato,
+                    FechaCompleta *punteroFecha, char *texto);
 void modificarEmpleados();
 void eliminarEmpleados();
 
@@ -260,22 +274,24 @@ void agregarEmpleado(Empleados *punteroEmpleado) {
     fflush(stdin);
     gets(punteroEmpleado->direccion);
 
-    printf("Fecha - Dia: ");
+    printf("Fecha de entrada - Dia: ");
     scanf("%d", &punteroEmpleado->fechaEntrada.dia);
     fflush(stdin);
 
-    printf("Fecha - Mes: ");
+    printf("Fecha de entrada - Mes: ");
     scanf("%d", &punteroEmpleado->fechaEntrada.mes);
     fflush(stdin);
 
-    printf("Fecha - Año: ");
+    printf("Fecha de entrada - Año: ");
     scanf("%d", &punteroEmpleado->fechaEntrada.ano);
     fflush(stdin);
 
+    consultarEstaciones();
     printf("Estacion (Codigo): ");
     scanf("%d", &punteroEmpleado->estacion);
     fflush(stdin);
 
+    consultarCargos();
     printf("Cargo (Codigo): ");
     scanf("%d", &punteroEmpleado->cargo);
     fflush(stdin);
@@ -353,25 +369,105 @@ void guardarEmpleadoContador(int contador) {
     }
 }
 
+int buscarCargo(int codigo, char *nombre, float *sueldoBase) {
+    Cargos cargo;
+    char linea[256];
+    int encontrado = 0;
+    FILE *f = fopen(CARGO_ARCHIVO, "r");
+    if (f != NULL) {
+        while (fgets(linea, sizeof(linea), f) != NULL) {
+            if (sscanf(linea, "%d;%59[^;];%f",
+                       &cargo.codigo, cargo.nombre, &cargo.sueldoBase) == 3) {
+                if (cargo.codigo == codigo) {
+                    strcpy(nombre, cargo.nombre);
+                    *sueldoBase = cargo.sueldoBase;
+                    encontrado = 1;
+                    break;
+                }
+            }
+        }
+        fclose(f);
+    }
+    return encontrado;
+}
+
+int buscarEstacion(int codigo, char *nombre) {
+    Estaciones estacion;
+    char linea[256];
+    int encontrado = 0;
+    FILE *f = fopen(ESTACION_ARCHIVO, "r");
+    if (f != NULL) {
+        while (fgets(linea, sizeof(linea), f) != NULL) {
+            if (sscanf(linea, "%d;%59[^\n]", &estacion.codigo, estacion.nombre) == 2) {
+                if (estacion.codigo == codigo) {
+                    strcpy(nombre, estacion.nombre);
+                    encontrado = 1;
+                    break;
+                }
+            }
+        }
+        fclose(f);
+    }
+    return encontrado;
+}
+
+void formatearFecha(FechaEntrada fechaEntrada, FormatoFecha formato,
+                    FechaCompleta *punteroFecha, char *texto) {
+    int ano = fechaEntrada.ano;
+
+    if (ano < 100)
+        ano = ano + 2000;
+
+    if (formato == FECHA_TEXTO) {
+        sprintf(punteroFecha->texto, "%02d/%02d/%04d", fechaEntrada.dia, fechaEntrada.mes, ano);
+        strcpy(texto, punteroFecha->texto);
+    }
+    else {
+        punteroFecha->numero = ano * 10000 + fechaEntrada.mes * 100 + fechaEntrada.dia;
+        sprintf(texto, "%d", punteroFecha->numero);
+    }
+}
+
 void consultarEmpleados() {
     system("cls");
     Empleados emp;
     char linea[512];
+    char nombreCargo[60];
+    char nombreEstacion[60];
+    char textoFecha[16];
+    float sueldoBase;
+    FechaCompleta fecha;
     FILE *f = fopen(EMPLEADOS_ARCHIVO, "r");
     if (f == NULL) {
         printf("Error al abrir el archivo\n");
     }
     else {
+        printf("%-6s | %-25s | %-15s | %-15s | %-30s | %-25s | %-16s | %-27s | %-26s | %-14s | %-15s | %-19s | %-9s\n",
+               "Codigo", "Nombre", "Cedula", "Telefono", "Correo Electronico", "Direccion",
+               "Fecha de entrada", "Cargo", "Estacion", "Tipo de cuenta", "Cuenta Bancaria",
+               "Sueldo base mensual", "Sueldo T");
+        printf("-------+--------------------------+----------------+----------------+-------------------------------+--------------------------+-----------------+----------------------------+---------------------------+---------------+----------------+--------------------+----------\n");
+
         while (fgets(linea, sizeof(linea), f) != NULL) {
             if (sscanf(linea, "%d;%59[^;];%15[^;];%15[^;];%29[^;];%59[^;];%d/%d/%d;%d;%d;%15[^;];%d",
                        &emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
                        &emp.fechaEntrada.dia, &emp.fechaEntrada.mes, &emp.fechaEntrada.ano,
                        &emp.estacion, &emp.cargo, emp.tipoCuentaBancaria, &emp.cuentaBancaria) == 13) {
-                printf("Codigo: %d\tNombre: %s\tCedula: %s\n", emp.codigo, emp.nombre, emp.cedula);
-                printf("\tTelefono: %s\tEmail: %s\tDireccion: %s\n", emp.telefono, emp.email, emp.direccion);
-                printf("\tFecha entrada: %02d/%02d/%04d\tEstacion: %d\tCargo: %d\tCuenta: %s %d\n\n",
-                       emp.fechaEntrada.dia, emp.fechaEntrada.mes, emp.fechaEntrada.ano,
-                       emp.estacion, emp.cargo, emp.tipoCuentaBancaria, emp.cuentaBancaria);
+
+                if (buscarCargo(emp.cargo, nombreCargo, &sueldoBase) == 0) {
+                    strcpy(nombreCargo, "N/A");
+                    sueldoBase = 0;
+                }
+
+                if (buscarEstacion(emp.estacion, nombreEstacion) == 0)
+                    strcpy(nombreEstacion, "N/A");
+
+                formatearFecha(emp.fechaEntrada, FECHA_TEXTO, &fecha, textoFecha);
+
+                printf("%-6d | %-25.25s | %-15.15s | %-15.15s | %-30.30s | %-25.25s | %-16.16s | %-27.27s | %-26.26s | %-14.14s | %-15d | %-19.2f | %-9.2f\n",
+                       emp.codigo, emp.nombre, emp.cedula, emp.telefono, emp.email, emp.direccion,
+                       textoFecha, nombreCargo, nombreEstacion, emp.tipoCuentaBancaria,
+                       emp.cuentaBancaria, sueldoBase, sueldoBase);
             }
         }
         fclose(f);
@@ -1084,6 +1180,7 @@ void estaciones(Estaciones *punteroEstacion) {
             system("pause");
             break;
         case 2:
+            system("cls");
             consultarEstaciones();
             system("pause");
             break;
@@ -1126,7 +1223,7 @@ int guardarEstaciones(Estaciones estacion) {
 }
 
 void consultarEstaciones() {
-    system("cls");
+    printf("\n");
     Estaciones e;
     char linea[256];
     FILE *f = fopen(ESTACION_ARCHIVO, "r");
@@ -1321,6 +1418,7 @@ void cargos(Cargos *punteroCargo) {
             system("pause");
             break;
         case 2:
+            system("cls");
             consultarCargos();
             system("pause");
             break;
@@ -1367,7 +1465,7 @@ int guardarCargos(Cargos cargo) {
 }
 
 void consultarCargos() {
-    system("cls");
+    printf("\n");
     Cargos c;
     char linea[256];
     FILE *f = fopen(CARGO_ARCHIVO, "r");

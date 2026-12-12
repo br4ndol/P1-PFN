@@ -90,5 +90,9 @@ sí evitar `remove`/`rename`/`r+` y preguntar antes de introducir `enum`.
 - `consultarNominas` lee la fecha con `;` pero el archivo la guarda con `/` → nombre/cédula/cuenta
   salen `N/A`/`0`.
 - `dia`, `mes`, `año` en `agregarNominas` nunca se llenan → antigüedad, vacaciones y regalía mal.
-- Falta lo que exige el mandato: período de pago, matriz, `enum` y `union` (el arreglo de structs
-  ya se usa en `modificarEstaciones`).
+- Falta lo que exige el mandato: período de pago y matriz. El `enum FormatoFecha` y la
+  `union FechaCompleta` ya existen, pero solo para mostrar la fecha unida en `consultarEmpleados`;
+  el mandato los quiere para datos alternativos mutuamente excluyentes (p. ej. modalidad de pago).
+- `consultarEmpleados` imprime una tabla: busca el nombre del cargo y su sueldo en `cargos.dat` y el
+  nombre de la estación en `estaciones.dat`. Si el código no existe muestra `N/A`. Las columnas
+  truncan el texto a su ancho (`%-25.25s`).
