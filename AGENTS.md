@@ -45,12 +45,14 @@ sí evitar `remove`/`rename`/`r+` y preguntar antes de introducir `enum`.
 |---|---|
 | `cargos.dat` | `codigo;nombre;sueldo` (`%.2f`) |
 | `estaciones.dat` | `codigo;nombre` |
-| `nominas.dat` | `codigo;estacion;empleado;` + 10 montos (`%.2f`) |
+| `nominas.dat` | `codigo;estacion;empleado;periodo(mm/aaaa);` + 10 montos (`%.2f`) |
 | `empleados.dat` | `codigo;nombre;cedula;telefono;email;direccion;dd/mm/aaaa;estacion;cargo;tipoCuenta;cuenta` |
 | `*.cont` | un entero, sin salto de línea |
 
 - Escritura con `fprintf`; lectura con `fgets` + `sscanf` comprobando el número de campos.
-- `guardarEmpleado` escribe **sin `\n`** (bug): los empleados quedan concatenados en una línea.
+- `guardarEmpleado` escribe con `\n` y rechaza el código si ya existe (identificador único).
+- `agregarNominas` arma el período como `mm/aaaa` y rechaza otra nómina del mismo empleado en
+  ese período; `guardarNominas` lo escribe como cuarto campo.
 
 ## Consola (Windows/MinGW)
 
@@ -86,13 +88,22 @@ sí evitar `remove`/`rename`/`r+` y preguntar antes de introducir `enum`.
   (agregar/consultar/modificar) y cargos (agregar/consultar).
 - Marcadores: Consultar/Modificar/Eliminar de Empleados, Eliminar de Estaciones y Modificar/Eliminar
   de Cargos. `eliminarEstaciones`/`eliminarCargos` existen pero no tocan el archivo ni se llaman.
-- `empleados()` **no** llama a `leerEmpleadoContador()` → los códigos vuelven a 1 en cada ejecución.
-- `consultarNominas` lee la fecha con `;` pero el archivo la guarda con `/` → nombre/cédula/cuenta
-  salen `N/A`/`0`.
-- `dia`, `mes`, `año` en `agregarNominas` nunca se llenan → antigüedad, vacaciones y regalía mal.
-- Falta lo que exige el mandato: período de pago y matriz. El `enum FormatoFecha` y la
-  `union FechaCompleta` ya existen, pero solo para mostrar la fecha unida en `consultarEmpleados`;
-  el mandato los quiere para datos alternativos mutuamente excluyentes (p. ej. modalidad de pago).
+- `empleados()` carga `contadorEmpleados` con `leerEmpleadoContador()`, que toma el mayor código
+  entre el `.cont` y el archivo.
+- `agregarEmpleado` devuelve 1/0 y rechaza: nombre o cédula vacíos, `scanf` fallido, fecha fuera de
+  rango (día 1-31, mes 1-12, año 1-2100), estación o cargo inexistente y cuenta ≤ 0. Si devuelve 0,
+  `empleados()` no guarda ni incrementa el contador.
+- `agregarNominas` valida la fecha, llena `dia`/`mes`/`año` (los usa para antigüedad, vacaciones y
+  regalía) y calcula el período `mm/aaaa`. También rechaza una segunda nómina del mismo empleado en
+  el mismo período.
+- `consultarNominas` llena `float totales[LIM][CONCEPTOS]` (fila por estación: quincena, incentivo,
+  vacaciones, ingresos, deducciones, neto) y muestra al final un resumen por estación.
+- Las cuatro `consultar*` distinguen archivo ausente ("No hay ... registrados") y cuentan las líneas
+  con formato inválido (`N lineas con formato invalido`).
+- El período y la matriz cubren lo que el mandato exige; el `enum FormatoFecha` y la
+  `union FechaCompleta` siguen usándose solo para mostrar la fecha unida en `consultarEmpleados`.
+  El mandato los quiere también para datos alternativos mutuamente excluyentes (modalidad de pago),
+  que sigue pendiente.
 - Las funciones `consultar*` imprimen un bloque vertical por registro (`Codigo:`, `Nombre:`, ...,
   con línea en blanco entre registros), no tablas horizontales: la consola/TUI no las mostraba
   completas.
